@@ -1,6 +1,7 @@
 ﻿
 using API_Restaurant.Data;
 using API_Restaurant.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -19,6 +20,7 @@ namespace API_Restaurant.Controllers
 
         // GET: api/Menus/GetAllMenus
         [HttpGet("GetAllMenus")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetAllMenus()
         {
             var menus = await _context.Menus
@@ -32,6 +34,7 @@ namespace API_Restaurant.Controllers
 
         // GET: api/Menus/GetMenuById/1
         [HttpGet("GetMenuById/{id:int}")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetMenuById(int id)
         {
             var menu = await _context.Menus
@@ -52,6 +55,7 @@ namespace API_Restaurant.Controllers
 
         // POST: api/Menus/AddMenu
         [HttpPost("AddMenu")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> AddMenu(Menu menu)
         {
             var categoryExists = await _context.Categories
@@ -76,6 +80,7 @@ namespace API_Restaurant.Controllers
 
         // PUT: api/Menus/UpdateMenu/1
         [HttpPut("UpdateMenu/{id:int}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> UpdateMenu(
             int id, Menu updatedMenu)
         {
@@ -122,6 +127,7 @@ namespace API_Restaurant.Controllers
 
         // DELETE: api/Menus/DeleteMenu/1
         [HttpDelete("DeleteMenu/{id:int}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteMenu(int id)
         {
             var menu = await _context.Menus.FindAsync(id);
@@ -133,7 +139,16 @@ namespace API_Restaurant.Controllers
                     message = "Không tìm thấy món ăn hoặc đồ uống"
                 });
             }
+            bool hasOrderDetails = await _context.OrderDetails
+    .AnyAsync(od => od.MenuId == id);
 
+            if (hasOrderDetails)
+            {
+                return Conflict(new
+                {
+                    message = "Không thể xóa món ăn đã xuất hiện trong đơn hàng. Hãy ngừng phục vụ món ăn thay thế."
+                });
+            }
             _context.Menus.Remove(menu);
             await _context.SaveChangesAsync();
 

@@ -1,12 +1,15 @@
 ﻿using API_Restaurant.Data;
 using API_Restaurant.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 
 namespace API_Restaurant.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class OrdersController : ControllerBase
     {
         private readonly RestaurantDbContext _context;
@@ -15,10 +18,20 @@ namespace API_Restaurant.Controllers
         {
             _context = context;
         }
+
         // GET: api/Orders/GetOrderById/1
-        [HttpGet("GetOrderById/{id}")]
+        [HttpGet("GetOrderById/{id:int}")]
+        [Authorize(Roles = "Admin,Receptionist,Customer")]
         public async Task<IActionResult> GetOrderById(int id)
         {
+            if (id <= 0)
+            {
+                return BadRequest(new
+                {
+                    message = "ID đơn gọi món không hợp lệ"
+                });
+            }
+
             var order = await _context.Orders
                 .AsNoTracking()
                 .Include(o => o.DiningSession)
@@ -34,31 +47,57 @@ namespace API_Restaurant.Controllers
                 });
             }
 
+            // Khách hàng chỉ được xem đơn của phiên dùng bữa của mình.
+            if (User.IsInRole("Customer"))
+            {
+                var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+                if (string.IsNullOrEmpty(userId) ||
+                    order.DiningSession == null ||
+                    order.DiningSession.UserId != userId)
+                {
+                    return Forbid();
+                }
+            }
+
             return Ok(new
             {
                 order.Id,
                 order.DiningSessionId,
                 order.Status,
                 order.CreatedAt,
-                items = order.OrderDetails.Select(d => new
+                Items = order.OrderDetails.Select(d => new
                 {
                     d.MenuId,
                     MenuName = d.Menu != null ? d.Menu.Name : null,
                     d.Quantity,
                     d.UnitPrice,
                     Subtotal = d.Quantity * d.UnitPrice
-                })
+                }),
+                TotalAmount = order.OrderDetails
+                    .Sum(d => d.Quantity * d.UnitPrice)
             });
         }
+
         // GET: api/Orders/GetOrdersByDiningSession/1
-        [HttpGet("GetOrdersByDiningSession/{diningSessionId}")]
+        [HttpGet("GetOrdersByDiningSession/{diningSessionId:int}")]
+        [Authorize(Roles = "Admin,Receptionist,Customer")]
         public async Task<IActionResult> GetOrdersByDiningSession(
             int diningSessionId)
         {
-            var sessionExists = await _context.DiningSessions
-                .AnyAsync(s => s.Id == diningSessionId);
+            if (diningSessionId <= 0)
+            {
+                return BadRequest(new
+                {
+                    message = "ID phiên dùng bữa không hợp lệ"
+                });
+            }
 
-            if (!sessionExists)
+            var session = await _context.DiningSessions
+                .AsNoTracking()
+                .FirstOrDefaultAsync(s => s.Id == diningSessionId);
+
+            if (session == null)
             {
                 return NotFound(new
                 {
@@ -66,11 +105,20 @@ namespace API_Restaurant.Controllers
                 });
             }
 
+            if (User.IsInRole("Customer"))
+            {
+                var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+                if (string.IsNullOrEmpty(userId) ||
+                    session.UserId != userId)
+                {
+                    return Forbid();
+                }
+            }
+
             var orders = await _context.Orders
                 .AsNoTracking()
                 .Where(o => o.DiningSessionId == diningSessionId)
-                .Include(o => o.OrderDetails)
-                    .ThenInclude(d => d.Menu)
                 .OrderBy(o => o.CreatedAt)
                 .Select(o => new
                 {
@@ -82,9 +130,7 @@ namespace API_Restaurant.Controllers
                     Items = o.OrderDetails.Select(d => new
                     {
                         d.MenuId,
-                        MenuName = d.Menu != null
-                            ? d.Menu.Name
-                            : null,
+                        MenuName = d.Menu != null ? d.Menu.Name : null,
                         d.Quantity,
                         d.UnitPrice,
                         Subtotal = d.Quantity * d.UnitPrice
@@ -97,58 +143,48 @@ namespace API_Restaurant.Controllers
 
             return Ok(orders);
         }
-        // PUT: api/Orders/UpdateOrderStatus/1
-        [HttpPut("UpdateOrderStatus/{id}")]
-        public async Task<IActionResult> UpdateOrderStatus(
-            int id,
-            [FromBody] string newStatus)
-        {
-            var order = await _context.Orders
-                .FirstOrDefaultAsync(o => o.Id == id);
 
-            if (order == null)
-            {
-                return NotFound(new
-                {
-                    message = "Không tìm thấy đơn gọi món"
-                });
-            }
-
-            var allowedTransitions = new Dictionary<string, string[]>
-    {
-        { "Pending", new[] { "Preparing", "Cancelled" } },
-        { "Preparing", new[] { "Served", "Cancelled" } }
-    };
-
-            if (!allowedTransitions.TryGetValue(
-                    order.Status, out var allowedStatuses) ||
-                !allowedStatuses.Contains(newStatus))
-            {
-                return BadRequest(new
-                {
-                    message = "Không thể chuyển trạng thái đơn gọi món từ "
-                        + order.Status + " sang " + newStatus
-                });
-            }
-
-            order.Status = newStatus;
-
-            await _context.SaveChangesAsync();
-
-            return Ok(new
-            {
-                message = "Cập nhật trạng thái đơn gọi món thành công",
-                orderId = order.Id,
-                status = order.Status
-            });
-        }
         // POST: api/Orders/CreateOrder
         [HttpPost("CreateOrder")]
+        [Authorize(Roles = "Customer")]
         public async Task<IActionResult> CreateOrder(
             [FromBody] CreateOrderRequest request)
         {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            if (string.IsNullOrEmpty(userId))
+            {
+                return Unauthorized(new
+                {
+                    message = "Không xác định được tài khoản đăng nhập"
+                });
+            }
+
+            if (request.Items == null || request.Items.Count == 0)
+            {
+                return BadRequest(new
+                {
+                    message = "Đơn gọi món phải có ít nhất một món"
+                });
+            }
+
+            // Không cho phép thêm trùng MenuId trong cùng một yêu cầu.
+            var menuIds = request.Items
+                .Select(i => i.MenuId)
+                .ToList();
+
+            if (menuIds.Distinct().Count() != menuIds.Count)
+            {
+                return BadRequest(new
+                {
+                    message = "Không được thêm trùng món trong cùng một yêu cầu"
+                });
+            }
+
+            // Kiểm tra phiên dùng bữa.
             var session = await _context.DiningSessions
-                .FirstOrDefaultAsync(s => s.Id == request.DiningSessionId);
+                .FirstOrDefaultAsync(
+                    s => s.Id == request.DiningSessionId);
 
             if (session == null)
             {
@@ -156,6 +192,11 @@ namespace API_Restaurant.Controllers
                 {
                     message = "Không tìm thấy phiên dùng bữa"
                 });
+            }
+
+            if (session.UserId != userId)
+            {
+                return Forbid();
             }
 
             if (session.Status != "Active")
@@ -166,23 +207,12 @@ namespace API_Restaurant.Controllers
                 });
             }
 
-            if (request.Items == null || !request.Items.Any())
+            // Kiểm tra số lượng trước khi truy vấn món ăn.
+            if (request.Items.Any(i => i.Quantity < 1 || i.Quantity > 100))
             {
                 return BadRequest(new
                 {
-                    message = "Đơn gọi món phải có ít nhất một món"
-                });
-            }
-
-            var menuIds = request.Items
-                .Select(i => i.MenuId)
-                .ToList();
-
-            if (menuIds.Distinct().Count() != menuIds.Count)
-            {
-                return BadRequest(new
-                {
-                    message = "Không được thêm trùng món trong cùng một yêu cầu"
+                    message = "Số lượng mỗi món phải từ 1 đến 100"
                 });
             }
 
@@ -208,17 +238,7 @@ namespace API_Restaurant.Controllers
                 });
             }
 
-            foreach (var item in request.Items)
-            {
-                if (item.Quantity < 1 || item.Quantity > 100)
-                {
-                    return BadRequest(new
-                    {
-                        message = "Số lượng mỗi món phải từ 1 đến 100"
-                    });
-                }
-            }
-
+            // Giá được lấy từ cơ sở dữ liệu, không nhận giá từ khách hàng.
             var order = new Order
             {
                 DiningSessionId = session.Id,
@@ -247,18 +267,84 @@ namespace API_Restaurant.Controllers
                 {
                     message = "Tạo đơn gọi món thành công",
                     orderId = order.Id,
-                    diningSessionId = order.DiningSessionId,
+                    order.DiningSessionId,
                     order.Status,
                     order.CreatedAt,
-                    items = order.OrderDetails.Select(d => new
+                    Items = order.OrderDetails.Select(d => new
                     {
                         d.MenuId,
                         MenuName = menus.First(m => m.Id == d.MenuId).Name,
                         d.Quantity,
                         d.UnitPrice,
                         Subtotal = d.Quantity * d.UnitPrice
-                    })
+                    }),
+                    TotalAmount = order.OrderDetails
+                        .Sum(d => d.Quantity * d.UnitPrice)
                 });
+        }
+
+        // PUT: api/Orders/UpdateOrderStatus/1
+        [HttpPut("UpdateOrderStatus/{id:int}")]
+        [Authorize(Roles = "Admin,Receptionist")]
+        public async Task<IActionResult> UpdateOrderStatus(
+            int id,
+            [FromBody] string? newStatus)
+        {
+            if (id <= 0)
+            {
+                return BadRequest(new
+                {
+                    message = "ID đơn gọi món không hợp lệ"
+                });
+            }
+
+            if (string.IsNullOrWhiteSpace(newStatus))
+            {
+                return BadRequest(new
+                {
+                    message = "Vui lòng cung cấp trạng thái mới"
+                });
+            }
+
+            newStatus = newStatus.Trim();
+
+            var order = await _context.Orders
+                .FirstOrDefaultAsync(o => o.Id == id);
+
+            if (order == null)
+            {
+                return NotFound(new
+                {
+                    message = "Không tìm thấy đơn gọi món"
+                });
+            }
+
+            var allowedTransitions = new Dictionary<string, string[]>
+            {
+                { "Pending", new[] { "Preparing", "Cancelled" } },
+                { "Preparing", new[] { "Served", "Cancelled" } }
+            };
+
+            if (!allowedTransitions.TryGetValue(
+                    order.Status, out var allowedStatuses) ||
+                !allowedStatuses.Contains(newStatus))
+            {
+                return BadRequest(new
+                {
+                    message = $"Không thể chuyển trạng thái đơn gọi món từ {order.Status} sang {newStatus}"
+                });
+            }
+
+            order.Status = newStatus;
+
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                message = "Cập nhật trạng thái đơn gọi món thành công",
+                orderId = order.Id,
+                status = order.Status
+            });
         }
     }
 

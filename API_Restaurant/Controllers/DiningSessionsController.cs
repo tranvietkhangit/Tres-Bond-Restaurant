@@ -1,4 +1,5 @@
 ﻿using API_Restaurant.Data;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -18,6 +19,7 @@ namespace API_Restaurant.Controllers
 
         // GET: api/DiningSessions/GetAllDiningSessions
         [HttpGet("GetAllDiningSessions")]
+        [Authorize(Roles = "Admin,Receptionist")]
         public async Task<IActionResult> GetAllDiningSessions()
         {
             var sessions = await _context.DiningSessions
@@ -52,6 +54,7 @@ namespace API_Restaurant.Controllers
         }
         // GET: api/DiningSessions/GetDiningSessionById/1
         [HttpGet("GetDiningSessionById/{id}")]
+        [Authorize(Roles = "Admin,Receptionist")]
         public async Task<IActionResult> GetDiningSessionById(int id)
         {
             var session = await _context.DiningSessions

@@ -151,6 +151,65 @@ namespace API_Restaurant.Migrations
                     b.ToTable("DiningSessions");
                 });
 
+            modelBuilder.Entity("API_Restaurant.Models.DinnerSlot", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Capacity")
+                        .HasColumnType("int");
+
+                    b.Property<TimeSpan>("EndTime")
+                        .HasColumnType("time");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<TimeSpan>("StartTime")
+                        .HasColumnType("time");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("DinnerSlots");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Capacity = 40,
+                            EndTime = new TimeSpan(0, 19, 0, 0, 0),
+                            IsActive = true,
+                            Name = "Early Dinner",
+                            StartTime = new TimeSpan(0, 17, 30, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Capacity = 40,
+                            EndTime = new TimeSpan(0, 20, 30, 0, 0),
+                            IsActive = true,
+                            Name = "Main Dinner",
+                            StartTime = new TimeSpan(0, 19, 0, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Capacity = 40,
+                            EndTime = new TimeSpan(0, 22, 0, 0, 0),
+                            IsActive = true,
+                            Name = "Late Dinner",
+                            StartTime = new TimeSpan(0, 20, 30, 0, 0)
+                        });
+                });
+
             modelBuilder.Entity("API_Restaurant.Models.Invoice", b =>
                 {
                     b.Property<int>("Id")
@@ -371,6 +430,9 @@ namespace API_Restaurant.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<int>("DinnerSlotId")
+                        .HasColumnType("int");
+
                     b.Property<int>("GuestCount")
                         .HasColumnType("int");
 
@@ -393,6 +455,8 @@ namespace API_Restaurant.Migrations
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("DinnerSlotId");
 
                     b.HasIndex("RestaurantTableId");
 
@@ -666,6 +730,12 @@ namespace API_Restaurant.Migrations
 
             modelBuilder.Entity("API_Restaurant.Models.Reservation", b =>
                 {
+                    b.HasOne("API_Restaurant.Models.DinnerSlot", "DinnerSlot")
+                        .WithMany("Reservations")
+                        .HasForeignKey("DinnerSlotId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("API_Restaurant.Models.RestaurantTable", "RestaurantTable")
                         .WithMany()
                         .HasForeignKey("RestaurantTableId");
@@ -675,6 +745,8 @@ namespace API_Restaurant.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("DinnerSlot");
 
                     b.Navigation("RestaurantTable");
 
@@ -730,6 +802,11 @@ namespace API_Restaurant.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("API_Restaurant.Models.DinnerSlot", b =>
+                {
+                    b.Navigation("Reservations");
                 });
 
             modelBuilder.Entity("API_Restaurant.Models.Invoice", b =>
