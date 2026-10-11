@@ -177,8 +177,6 @@ namespace API_Restaurant.Controllers
 
             var currentUserId = _userManager.GetUserId(User);
             var currentRoles = await _userManager.GetRolesAsync(user);
-
-            // Không cho Admin tự thay đổi vai trò của chính mình.
             if (user.Id == currentUserId)
             {
                 return BadRequest(new
@@ -186,8 +184,6 @@ namespace API_Restaurant.Controllers
                     message = "Bạn không thể tự thay đổi vai trò của mình"
                 });
             }
-
-            // Không cho phép hạ quyền Admin cuối cùng.
             if (currentRoles.Contains("Admin") &&
                 requestedRole != "Admin")
             {
@@ -232,7 +228,6 @@ namespace API_Restaurant.Controllers
 
             if (!addResult.Succeeded)
             {
-                // Cố gắng khôi phục vai trò cũ nếu gán vai trò mới thất bại.
                 if (currentRoles.Count > 0)
                 {
                     await _userManager.AddToRolesAsync(user, currentRoles);

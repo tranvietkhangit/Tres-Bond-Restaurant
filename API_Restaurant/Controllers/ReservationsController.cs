@@ -295,6 +295,166 @@ namespace API_Restaurant.Controllers
                 throw;
             }
         }
+        // POST: api/Reservations/CheckIn/1
+        [Authorize(Roles = "Admin,Receptionist")]
+        [HttpPost("CheckIn/{id:int}")]
+        public async Task<IActionResult> CheckIn(int id)
+        {
+            if (id <= 0)
+                return BadRequest(new { message = "ID lượt đặt bàn không hợp lệ" });
+
+            await using var transaction =
+                await _context.Database.BeginTransactionAsync(
+                    IsolationLevel.Serializable);
+
+            try
+            {
+                var reservation = await _context.Reservations
+                    .FirstOrDefaultAsync(r => r.Id == id);
+
+                if (reservation == null)
+                {
+                    await transaction.RollbackAsync();
+                    return NotFound(new
+                    {
+                        message = "Không tìm thấy lượt đặt bàn"
+                    });
+                }
+
+                if (reservation.Status != "Confirmed")
+                {
+                    await transaction.RollbackAsync();
+                    return BadRequest(new
+                    {
+                        message = "Chỉ có thể check-in lượt đặt bàn đã được xác nhận"
+                    });
+                }
+
+                if (!reservation.RestaurantTableId.HasValue)
+                {
+                    await transaction.RollbackAsync();
+                    return BadRequest(new
+                    {
+                        message = "Lượt đặt bàn chưa được gán bàn"
+                    });
+                }
+
+                var table = await _context.RestaurantTables
+                    .FirstOrDefaultAsync(t =>
+                        t.Id == reservation.RestaurantTableId.Value);
+
+                if (table == null)
+                {
+                    await transaction.RollbackAsync();
+                    return BadRequest(new
+                    {
+                        message = "Không tìm thấy bàn của lượt đặt"
+                    });
+                }
+
+                if (table.Capacity < reservation.GuestCount)
+                {
+                    await transaction.RollbackAsync();
+                    return Conflict(new
+                    {
+                        message = "Sức chứa bàn không đủ cho số lượng khách"
+                    });
+                }
+
+                if (table.Status != "Available" &&
+                    table.Status != "Reserved")
+                {
+                    await transaction.RollbackAsync();
+                    return Conflict(new
+                    {
+                        message = "Bàn hiện không thể sử dụng"
+                    });
+                }
+
+                var reservationHasActiveSession =
+                    await _context.DiningSessions.AnyAsync(s =>
+                        s.ReservationId == reservation.Id &&
+                        s.Status == "Active");
+
+                if (reservationHasActiveSession)
+                {
+                    await transaction.RollbackAsync();
+                    return Conflict(new
+                    {
+                        message = "Lượt đặt bàn này đã được check-in"
+                    });
+                }
+
+                var tableHasActiveSession =
+                    await _context.DiningSessions.AnyAsync(s =>
+                        s.RestaurantTableId == table.Id &&
+                        s.Status == "Active");
+
+                if (tableHasActiveSession)
+                {
+                    await transaction.RollbackAsync();
+                    return Conflict(new
+                    {
+                        message = "Bàn này đang có phiên dùng bữa hoạt động"
+                    });
+                }
+
+                // Không cho hai lượt đặt cùng khung giờ dùng chung một bàn.
+                var tableHasConflictingReservation =
+                    await _context.Reservations.AnyAsync(r =>
+                        r.Id != reservation.Id &&
+                        r.RestaurantTableId == table.Id &&
+                        r.DinnerSlotId == reservation.DinnerSlotId &&
+                        r.ReservationDateTime.Date ==
+                            reservation.ReservationDateTime.Date &&
+                        (r.Status == "Pending" ||
+                         r.Status == "Confirmed" ||
+                         r.Status == "CheckedIn"));
+
+                if (tableHasConflictingReservation)
+                {
+                    await transaction.RollbackAsync();
+                    return Conflict(new
+                    {
+                        message = "Bàn này đã được phân cho lượt đặt khác trong cùng khung giờ"
+                    });
+                }
+
+                var session = new DiningSession
+                {
+                    ReservationId = reservation.Id,
+                    RestaurantTableId = table.Id,
+                    UserId = reservation.UserId,
+                    StartedAt = DateTime.UtcNow,
+                    Status = "Active"
+                };
+
+                _context.DiningSessions.Add(session);
+
+                table.Status = "Occupied";
+                reservation.Status = "CheckedIn";
+
+                await _context.SaveChangesAsync();
+                await transaction.CommitAsync();
+
+                return Ok(new
+                {
+                    message = "Check-in thành công",
+                    reservationId = reservation.Id,
+                    reservationStatus = reservation.Status,
+                    diningSessionId = session.Id,
+                    tableId = table.Id,
+                    tableName = table.TableName,
+                    sessionStatus = session.Status,
+                    tableStatus = table.Status
+                });
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
+        }
 
         // PUT: api/Reservations/ConfirmReservation/1
         [Authorize(Roles = "Admin,Receptionist")]
@@ -483,168 +643,6 @@ namespace API_Restaurant.Controllers
                 throw;
             }
         }
-
-        // POST: api/Reservations/CheckIn/1
-        [Authorize(Roles = "Admin,Receptionist")]
-        [HttpPost("CheckIn/{id:int}")]
-        public async Task<IActionResult> CheckIn(int id)
-        {
-            if (id <= 0)
-                return BadRequest(new { message = "ID lượt đặt bàn không hợp lệ" });
-
-            await using var transaction =
-                await _context.Database.BeginTransactionAsync(
-                    IsolationLevel.Serializable);
-
-            try
-            {
-                var reservation = await _context.Reservations
-                    .FirstOrDefaultAsync(r => r.Id == id);
-
-                if (reservation == null)
-                {
-                    await transaction.RollbackAsync();
-                    return NotFound(new
-                    {
-                        message = "Không tìm thấy lượt đặt bàn"
-                    });
-                }
-
-                if (reservation.Status != "Confirmed")
-                {
-                    await transaction.RollbackAsync();
-                    return BadRequest(new
-                    {
-                        message = "Chỉ có thể check-in lượt đặt bàn đã được xác nhận"
-                    });
-                }
-
-                if (!reservation.RestaurantTableId.HasValue)
-                {
-                    await transaction.RollbackAsync();
-                    return BadRequest(new
-                    {
-                        message = "Lượt đặt bàn chưa được gán bàn"
-                    });
-                }
-
-                var table = await _context.RestaurantTables
-                    .FirstOrDefaultAsync(t =>
-                        t.Id == reservation.RestaurantTableId.Value);
-
-                if (table == null)
-                {
-                    await transaction.RollbackAsync();
-                    return BadRequest(new
-                    {
-                        message = "Không tìm thấy bàn của lượt đặt"
-                    });
-                }
-
-                if (table.Capacity < reservation.GuestCount)
-                {
-                    await transaction.RollbackAsync();
-                    return Conflict(new
-                    {
-                        message = "Sức chứa bàn không đủ cho số lượng khách"
-                    });
-                }
-
-                if (table.Status != "Available" &&
-                    table.Status != "Reserved")
-                {
-                    await transaction.RollbackAsync();
-                    return Conflict(new
-                    {
-                        message = "Bàn hiện không thể sử dụng"
-                    });
-                }
-
-                var reservationHasActiveSession =
-                    await _context.DiningSessions.AnyAsync(s =>
-                        s.ReservationId == reservation.Id &&
-                        s.Status == "Active");
-
-                if (reservationHasActiveSession)
-                {
-                    await transaction.RollbackAsync();
-                    return Conflict(new
-                    {
-                        message = "Lượt đặt bàn này đã được check-in"
-                    });
-                }
-
-                var tableHasActiveSession =
-                    await _context.DiningSessions.AnyAsync(s =>
-                        s.RestaurantTableId == table.Id &&
-                        s.Status == "Active");
-
-                if (tableHasActiveSession)
-                {
-                    await transaction.RollbackAsync();
-                    return Conflict(new
-                    {
-                        message = "Bàn này đang có phiên dùng bữa hoạt động"
-                    });
-                }
-
-                // Không cho hai lượt đặt cùng khung giờ dùng chung một bàn.
-                var tableHasConflictingReservation =
-                    await _context.Reservations.AnyAsync(r =>
-                        r.Id != reservation.Id &&
-                        r.RestaurantTableId == table.Id &&
-                        r.DinnerSlotId == reservation.DinnerSlotId &&
-                        r.ReservationDateTime.Date ==
-                            reservation.ReservationDateTime.Date &&
-                        (r.Status == "Pending" ||
-                         r.Status == "Confirmed" ||
-                         r.Status == "CheckedIn"));
-
-                if (tableHasConflictingReservation)
-                {
-                    await transaction.RollbackAsync();
-                    return Conflict(new
-                    {
-                        message = "Bàn này đã được phân cho lượt đặt khác trong cùng khung giờ"
-                    });
-                }
-
-                var session = new DiningSession
-                {
-                    ReservationId = reservation.Id,
-                    RestaurantTableId = table.Id,
-                    UserId = reservation.UserId,
-                    StartedAt = DateTime.UtcNow,
-                    Status = "Active"
-                };
-
-                _context.DiningSessions.Add(session);
-
-                table.Status = "Occupied";
-                reservation.Status = "CheckedIn";
-
-                await _context.SaveChangesAsync();
-                await transaction.CommitAsync();
-
-                return Ok(new
-                {
-                    message = "Check-in thành công",
-                    reservationId = reservation.Id,
-                    reservationStatus = reservation.Status,
-                    diningSessionId = session.Id,
-                    tableId = table.Id,
-                    tableName = table.TableName,
-                    sessionStatus = session.Status,
-                    tableStatus = table.Status
-                });
-            }
-            catch
-            {
-                await transaction.RollbackAsync();
-                throw;
-            }
-        }
-
         // PUT: api/Reservations/EndDiningSession/1
         [Authorize(Roles = "Admin,Receptionist")]
         [HttpPut("EndDiningSession/{id:int}")]

@@ -167,8 +167,6 @@ namespace API_Restaurant.Controllers
                     message = "Đơn gọi món phải có ít nhất một món"
                 });
             }
-
-            // Không cho phép thêm trùng MenuId trong cùng một yêu cầu.
             var menuIds = request.Items
                 .Select(i => i.MenuId)
                 .ToList();
@@ -180,8 +178,6 @@ namespace API_Restaurant.Controllers
                     message = "Không được thêm trùng món trong cùng một yêu cầu"
                 });
             }
-
-            // Kiểm tra phiên dùng bữa.
             var session = await _context.DiningSessions
                 .FirstOrDefaultAsync(
                     s => s.Id == request.DiningSessionId);
@@ -206,8 +202,6 @@ namespace API_Restaurant.Controllers
                     message = "Chỉ được gọi món khi phiên dùng bữa đang hoạt động"
                 });
             }
-
-            // Kiểm tra số lượng trước khi truy vấn món ăn.
             if (request.Items.Any(i => i.Quantity < 1 || i.Quantity > 100))
             {
                 return BadRequest(new
@@ -237,8 +231,6 @@ namespace API_Restaurant.Controllers
                     message = $"Món '{unavailableMenu.Name}' hiện không phục vụ"
                 });
             }
-
-            // Giá được lấy từ cơ sở dữ liệu, không nhận giá từ khách hàng.
             var order = new Order
             {
                 DiningSessionId = session.Id,

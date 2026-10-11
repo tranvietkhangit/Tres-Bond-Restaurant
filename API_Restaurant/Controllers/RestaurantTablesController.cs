@@ -107,8 +107,6 @@ namespace API_Restaurant.Controllers
             {
                 TableName = tableName,
                 Capacity = table.Capacity,
-
-                // Bàn mới luôn bắt đầu ở trạng thái Available.
                 Status = "Available"
             };
 
@@ -120,124 +118,6 @@ namespace API_Restaurant.Controllers
                 new { id = newTable.Id },
                 newTable);
         }
-
-        // PUT: api/RestaurantTables/UpdateTable/1
-        [HttpPut("UpdateTable/{id:int}")]
-        [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> UpdateTable(
-            int id,
-            [FromBody] RestaurantTable updatedTable)
-        {
-            if (id <= 0)
-            {
-                return BadRequest(new
-                {
-                    message = "ID bàn ăn không hợp lệ"
-                });
-            }
-
-            if (id != updatedTable.Id)
-            {
-                return BadRequest(new
-                {
-                    message = "ID trên URL không khớp với ID trong dữ liệu"
-                });
-            }
-
-            var tableName = updatedTable.TableName?.Trim();
-
-            if (string.IsNullOrWhiteSpace(tableName))
-            {
-                return BadRequest(new
-                {
-                    message = "Tên bàn không được để trống"
-                });
-            }
-
-            if (tableName.Length > 50)
-            {
-                return BadRequest(new
-                {
-                    message = "Tên bàn không được vượt quá 50 ký tự"
-                });
-            }
-
-            if (updatedTable.Capacity < 1 ||
-                updatedTable.Capacity > 12)
-            {
-                return BadRequest(new
-                {
-                    message = "Sức chứa phải từ 1 đến 12 người"
-                });
-            }
-
-            var table = await _context.RestaurantTables
-                .FirstOrDefaultAsync(t => t.Id == id);
-
-            if (table == null)
-            {
-                return NotFound(new
-                {
-                    message = "Không tìm thấy bàn ăn"
-                });
-            }
-
-            var nameExists = await _context.RestaurantTables
-                .AnyAsync(t =>
-                    t.Id != id &&
-                    t.TableName == tableName);
-
-            if (nameExists)
-            {
-                return Conflict(new
-                {
-                    message = "Tên bàn đã được sử dụng bởi bàn khác"
-                });
-            }
-
-            // Không cho giảm sức chứa xuống dưới số khách
-            // của các phiên đang sử dụng bàn.
-            var activeGuestCount = await _context.DiningSessions
-                .Where(s =>
-                    s.RestaurantTableId == id &&
-                    s.Status == "Active")
-                .SelectMany(s => _context.Reservations
-                    .Where(r => r.Id == s.ReservationId)
-                    .Select(r => (int?)r.GuestCount))
-                .SumAsync() ?? 0;
-
-            // Kiểm tra các lượt đặt đã gán bàn này.
-            var assignedReservations = await _context.Reservations
-                .Where(r =>
-                    r.RestaurantTableId == id &&
-                    (r.Status == "Pending" ||
-                     r.Status == "Confirmed" ||
-                     r.Status == "CheckedIn"))
-                .Select(r => (int?)r.GuestCount)
-                .ToListAsync();
-
-            if (activeGuestCount > updatedTable.Capacity ||
-                assignedReservations.Any(g =>
-                    g.HasValue && g.Value > updatedTable.Capacity))
-            {
-                return Conflict(new
-                {
-                    message = "Không thể giảm sức chứa vì bàn đang có phiên dùng bữa hoặc lượt đặt vượt quá sức chứa mới"
-                });
-            }
-
-            table.TableName = tableName;
-            table.Capacity = updatedTable.Capacity;
-
-            // Không cập nhật table.Status từ dữ liệu client gửi lên.
-            // Trạng thái được điều khiển bởi nghiệp vụ phân bàn,
-            // check-in và kết thúc phiên dùng bữa.
-
-            await _context.SaveChangesAsync();
-
-            return NoContent();
-        }
-
         // POST: api/RestaurantTables/AssignTable
         // Body: { "reservationId": 1, "tableId": 2 }
         [HttpPost("AssignTable")]
@@ -333,9 +213,6 @@ namespace API_Restaurant.Controllers
                         message = "Bàn đang có phiên dùng bữa hoạt động"
                     });
                 }
-
-                // Không cho hai reservation sử dụng cùng một bàn
-                // trong cùng ngày và cùng khung giờ.
                 var conflictingReservation =
                     await _context.Reservations.AnyAsync(r =>
                         r.Id != reservation.Id &&
@@ -356,9 +233,6 @@ namespace API_Restaurant.Controllers
                         message = "Bàn đã được phân cho lượt đặt khác trong cùng khung giờ"
                     });
                 }
-
-                // Nếu reservation trước đó được gán bàn khác,
-                // giải phóng bàn cũ khi không còn lượt đặt hoặc phiên hoạt động.
                 if (reservation.RestaurantTableId.HasValue &&
                     reservation.RestaurantTableId.Value != table.Id)
                 {
@@ -416,7 +290,112 @@ namespace API_Restaurant.Controllers
                 throw;
             }
         }
+        // PUT: api/RestaurantTables/UpdateTable/1
+        [HttpPut("UpdateTable/{id:int}")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> UpdateTable(
+            int id,
+            [FromBody] RestaurantTable updatedTable)
+        {
+            if (id <= 0)
+            {
+                return BadRequest(new
+                {
+                    message = "ID bàn ăn không hợp lệ"
+                });
+            }
 
+            if (id != updatedTable.Id)
+            {
+                return BadRequest(new
+                {
+                    message = "ID trên URL không khớp với ID trong dữ liệu"
+                });
+            }
+
+            var tableName = updatedTable.TableName?.Trim();
+
+            if (string.IsNullOrWhiteSpace(tableName))
+            {
+                return BadRequest(new
+                {
+                    message = "Tên bàn không được để trống"
+                });
+            }
+
+            if (tableName.Length > 50)
+            {
+                return BadRequest(new
+                {
+                    message = "Tên bàn không được vượt quá 50 ký tự"
+                });
+            }
+
+            if (updatedTable.Capacity < 1 ||
+                updatedTable.Capacity > 12)
+            {
+                return BadRequest(new
+                {
+                    message = "Sức chứa phải từ 1 đến 12 người"
+                });
+            }
+
+            var table = await _context.RestaurantTables
+                .FirstOrDefaultAsync(t => t.Id == id);
+
+            if (table == null)
+            {
+                return NotFound(new
+                {
+                    message = "Không tìm thấy bàn ăn"
+                });
+            }
+
+            var nameExists = await _context.RestaurantTables
+                .AnyAsync(t =>
+                    t.Id != id &&
+                    t.TableName == tableName);
+
+            if (nameExists)
+            {
+                return Conflict(new
+                {
+                    message = "Tên bàn đã được sử dụng bởi bàn khác"
+                });
+            }
+            var activeGuestCount = await _context.DiningSessions
+                .Where(s =>
+                    s.RestaurantTableId == id &&
+                    s.Status == "Active")
+                .SelectMany(s => _context.Reservations
+                    .Where(r => r.Id == s.ReservationId)
+                    .Select(r => (int?)r.GuestCount))
+                .SumAsync() ?? 0;
+            var assignedReservations = await _context.Reservations
+                .Where(r =>
+                    r.RestaurantTableId == id &&
+                    (r.Status == "Pending" ||
+                     r.Status == "Confirmed" ||
+                     r.Status == "CheckedIn"))
+                .Select(r => (int?)r.GuestCount)
+                .ToListAsync();
+
+            if (activeGuestCount > updatedTable.Capacity ||
+                assignedReservations.Any(g =>
+                    g.HasValue && g.Value > updatedTable.Capacity))
+            {
+                return Conflict(new
+                {
+                    message = "Không thể giảm sức chứa vì bàn đang có phiên dùng bữa hoặc lượt đặt vượt quá sức chứa mới"
+                });
+            }
+
+            table.TableName = tableName;
+            table.Capacity = updatedTable.Capacity;
+            await _context.SaveChangesAsync();
+
+            return NoContent();
+        }
         // DELETE: api/RestaurantTables/DeleteTable/1
         [HttpDelete("DeleteTable/{id:int}")]
         [Authorize(Roles = "Admin")]

@@ -465,6 +465,29 @@ namespace API_Restaurant.Migrations
                     b.ToTable("Reservations");
                 });
 
+            modelBuilder.Entity("API_Restaurant.Models.RestaurantClosure", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateOnly>("ClosureDate")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("RestaurantClosures");
+                });
+
             modelBuilder.Entity("API_Restaurant.Models.RestaurantTable", b =>
                 {
                     b.Property<int>("Id")

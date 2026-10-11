@@ -165,9 +165,6 @@ namespace API_Restaurant.Controllers
                     message = "ID phiên dùng bữa không hợp lệ"
                 });
             }
-
-            // Serializable giúp hạn chế hai yêu cầu đồng thời
-            // cùng tạo hóa đơn cho một phiên.
             await using var transaction =
                 await _context.Database.BeginTransactionAsync(
                     IsolationLevel.Serializable);
@@ -227,8 +224,6 @@ namespace API_Restaurant.Controllers
                         message = "Phiên dùng bữa chưa có đơn gọi món"
                     });
                 }
-
-                // Không lập hóa đơn khi còn đơn đang xử lý.
                 var unfinishedOrder = orders.FirstOrDefault(
                     o => o.Status == "Pending" ||
                          o.Status == "Preparing");
@@ -243,8 +238,6 @@ namespace API_Restaurant.Controllers
                             "Vẫn còn đơn gọi món chưa được phục vụ hoặc hủy"
                     });
                 }
-
-                // Chỉ tính tiền các món thuộc đơn đã phục vụ.
                 var servedDetails = orders
                     .Where(o => o.Status == "Served")
                     .SelectMany(o => o.OrderDetails)
@@ -324,7 +317,6 @@ namespace API_Restaurant.Controllers
         }
 
         // PUT: api/Invoices/PayInvoice/1
-        // Chỉ nhân viên được phép ghi nhận thanh toán.
         [HttpPut("PayInvoice/{id:int}")]
         [Authorize(Roles = "Admin,Receptionist")]
         public async Task<IActionResult> PayInvoice(
@@ -378,12 +370,6 @@ namespace API_Restaurant.Controllers
                         "Hóa đơn không ở trạng thái chưa thanh toán"
                 });
             }
-
-            // Lưu ý:
-            // Endpoint này ghi nhận thanh toán đã được xác minh.
-            // Với BankTransfer, nhân viên phải xác minh giao dịch
-            // thực tế trước khi gọi API này.
-
             invoice.PaymentStatus = "Paid";
             invoice.PaymentMethod = paymentMethod;
             invoice.PaidAt = DateTime.UtcNow;

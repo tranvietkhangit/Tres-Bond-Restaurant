@@ -276,8 +276,6 @@ namespace API_Restaurant.Controllers
                 throw;
             }
         }
-
-        // Kiểm tra hóa đơn có thuộc khách hàng đang đăng nhập không.
         private async Task<bool> IsInvoiceOwnerAsync(int invoiceId)
         {
             var userId = User.FindFirstValue(
