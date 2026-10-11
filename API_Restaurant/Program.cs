@@ -1,17 +1,34 @@
+﻿using API_Restaurant.Data;
+using API_Restaurant.Models;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using API_Restaurant.Data;
+
 var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddDbContext<RestaurantDbContext>(options =>options.UseSqlServer(builder.Configuration.GetConnectionString("RestaurantManagementDB")));
-// Add services to the container.
+builder.Services.AddDbContext<RestaurantDbContext>(options =>
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("RestaurantManagementDB")));
+builder.Services.AddDataProtection();
+builder.Services.AddIdentityCore<ApplicationUser>(options =>
+    {
+        // Email không được trùng
+        options.User.RequireUniqueEmail = true;
+
+        // Chính sách mật khẩu
+        options.Password.RequiredLength = 8;
+        options.Password.RequireDigit = true;
+        options.Password.RequireUppercase = true;
+        options.Password.RequireLowercase = true;
+        options.Password.RequireNonAlphanumeric = true;
+    })
+    .AddEntityFrameworkStores<RestaurantDbContext>()
+    .AddDefaultTokenProviders();
 
 builder.Services.AddControllers();
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();

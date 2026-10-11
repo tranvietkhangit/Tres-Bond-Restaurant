@@ -13,9 +13,8 @@ namespace API_Restaurant.Data
         }
 
         public DbSet<RestaurantTable> RestaurantTables { get; set; }
-
         public DbSet<Category> Categories { get; set; }
-
         public DbSet<Menu> Menus { get; set; }
+        public DbSet<Reservation> Reservations { get; set; }
     }
 }
