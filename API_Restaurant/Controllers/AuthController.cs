@@ -67,5 +67,6 @@ namespace API_Restaurant.Controllers
                 email = user.Email
             });
         }
+
     }
 }
