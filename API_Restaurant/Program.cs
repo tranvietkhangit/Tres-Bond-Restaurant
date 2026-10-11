@@ -1,13 +1,41 @@
 ﻿using API_Restaurant.Data;
 using API_Restaurant.Models;
+using Serilog;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using API_Restaurant.Middlewares;
 using Microsoft.Extensions.FileProviders;
 using System.Text;
 
-var builder = WebApplication.CreateBuilder(args);
+var logDirectory = Path.Combine(
+    Directory.GetCurrentDirectory(),
+    "Logs"
+);
+
+Directory.CreateDirectory(logDirectory);
+
+Log.Logger = new LoggerConfiguration()
+    .MinimumLevel.Information()
+    .MinimumLevel.Override("Microsoft.AspNetCore", Serilog.Events.LogEventLevel.Warning)
+    .Enrich.FromLogContext()
+    .WriteTo.Console()
+    .WriteTo.File(
+        Path.Combine(logDirectory, "log-.txt"),
+        rollingInterval: RollingInterval.Day,
+        retainedFileCountLimit: 30,
+        outputTemplate:
+            "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level:u3}] {Message:lj}{NewLine}{Exception}"
+    )
+    .CreateLogger();
+
+try
+{
+    var builder = WebApplication.CreateBuilder(args);
+
+    builder.Host.UseSerilog();
+
 builder.Services.AddDbContext<RestaurantDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("RestaurantManagementDB")));
@@ -96,31 +124,36 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 var app = builder.Build();
-
+app.UseMiddleware<RequestLoggingMiddleware>();
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
-app.UseHttpsRedirection();
-app.UseAuthentication();
-app.UseAuthorization();
-var imagePath = Path.Combine(
-    app.Environment.ContentRootPath,
-    "Images"
-);
+    app.UseHttpsRedirection();
 
-Directory.CreateDirectory(imagePath);
+    var imagePath = Path.Combine(
+        app.Environment.ContentRootPath,
+        "Images"
+    );
 
-app.UseStaticFiles(new StaticFileOptions
-{
-    FileProvider = new PhysicalFileProvider(imagePath),
-    RequestPath = "/images"
-});
-app.MapControllers();
+    Directory.CreateDirectory(imagePath);
 
-using (var scope = app.Services.CreateScope())
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider = new PhysicalFileProvider(imagePath),
+        RequestPath = "/images"
+    });
+
+    app.UseMiddleware<RequestLoggingMiddleware>();
+
+    app.UseAuthentication();
+    app.UseAuthorization();
+
+    app.MapControllers();
+
+    using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
 
@@ -129,8 +162,6 @@ using (var scope = app.Services.CreateScope())
 
     var userManager = services
         .GetRequiredService<UserManager<ApplicationUser>>();
-
-    // 1. Khởi tạo các Role
     string[] roles =
     {
         "Admin",
@@ -156,8 +187,6 @@ using (var scope = app.Services.CreateScope())
             }
         }
     }
-
-    // 2. Chỉ tạo tài khoản Admin trong Development
     if (app.Environment.IsDevelopment())
     {
         var adminEmail = app.Configuration["AdminSeed:Email"];
@@ -227,3 +256,12 @@ using (var scope = app.Services.CreateScope())
     }
 }
 app.Run();
+}
+catch (Exception ex)
+{
+    Log.Fatal(ex, "API_Restaurant terminated unexpectedly");
+}
+finally
+{
+    Log.CloseAndFlush();
+}
