@@ -25,6 +25,7 @@ namespace API_Restaurant.Data
         public DbSet<InvoiceDetail> InvoiceDetails { get; set; }
         public DbSet<PaymentTransaction> PaymentTransactions { get; set; }
         public DbSet<RestaurantClosure> RestaurantClosures { get; set; }
+        public DbSet<Contact> Contacts { get; set; }
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
