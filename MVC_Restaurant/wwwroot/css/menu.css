@@ -1,0 +1,1142 @@
+﻿
+/* ==========================================================
+   TRÈS BOND — FINE DINING MENU
+   ========================================================== */
+
+.menu-page {
+    --menu-accent: #777858;
+    --menu-accent-hover: #5d6044;
+    --menu-accent-soft: #eeede3;
+    --menu-line: #deddd3;
+    --menu-search-bg: #fffefb;
+    --menu-search-border: #aaa995;
+    --menu-search-shadow: rgba(50, 48, 35, 0.07);
+    --menu-leader: #b8b7a8;
+    min-height: 70vh;
+    background: var(--page, #faf9f5);
+    color: var(--text, #292920);
+    transition: background-color .25s ease, color .25s ease;
+}
+
+[data-theme="dark"] .menu-page,
+[data-bs-theme="dark"] .menu-page,
+.dark-mode .menu-page,
+body.dark-mode .menu-page {
+    --menu-accent: #d8c18d;
+    --menu-accent-hover: #ead9ae;
+    --menu-accent-soft: #353126;
+    --menu-line: #48473d;
+    --menu-search-bg: #24241f;
+    --menu-search-border: #77715d;
+    --menu-search-shadow: rgba(0, 0, 0, .2);
+    --menu-leader: #686654;
+}
+
+.menu-page *,
+.menu-page *::before,
+.menu-page *::after {
+    box-sizing: border-box;
+}
+
+.menu-page [hidden] {
+    display: none !important;
+}
+
+.menu-page .menu-container {
+    max-width: 1120px;
+    padding-top: 30px;
+    padding-bottom: 70px;
+}
+
+/* HEADER */
+
+.menu-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--menu-line);
+}
+
+.menu-header-brand {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.menu-brand-name {
+    color: var(--text, #292920);
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 1.4rem;
+    font-weight: 500;
+    letter-spacing: .11em;
+}
+
+.menu-brand-subtitle {
+    color: var(--muted, #77776e);
+    font-size: .68rem;
+    font-weight: 600;
+    letter-spacing: .16em;
+}
+
+.menu-header-note {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 5px;
+    text-align: right;
+}
+
+    .menu-header-note span:first-child {
+        color: var(--menu-accent);
+        font-size: .76rem;
+        font-weight: 600;
+        letter-spacing: .13em;
+    }
+
+    .menu-header-note span:last-child {
+        color: var(--muted, #77776e);
+        font-size: .85rem;
+    }
+
+/* INTRO — RESTORE THE ORIGINAL CONTENT */
+
+.menu-intro {
+    padding: 48px 0 38px;
+}
+
+.menu-eyebrow {
+    display: block;
+    margin-bottom: 14px;
+    color: var(--menu-accent);
+    font-size: .78rem;
+    font-weight: 600;
+    letter-spacing: .19em;
+}
+
+.menu-intro h1 {
+    margin: 0;
+    color: var(--text, #292920);
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: clamp(3rem, 6vw, 4.6rem);
+    font-weight: 400;
+    letter-spacing: -.04em;
+    line-height: 1.16;
+}
+
+    .menu-intro h1 em {
+        color: var(--menu-accent);
+        font-weight: 400;
+    }
+
+.menu-intro p {
+    max-width: 620px;
+    margin: 19px 0 0;
+    color: var(--muted, #77776e);
+    font-size: 1.04rem;
+    line-height: 1.95;
+}
+
+/* SEARCH — STRONGER BORDER AND CONTRAST */
+
+.menu-toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 19px;
+    padding: 25px 0 22px;
+    border-top: 1px solid var(--menu-line);
+    border-bottom: 1px solid var(--menu-line);
+}
+
+.menu-search {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    width: 100%;
+    min-height: 58px;
+    padding: 0 18px;
+    border: 1.5px solid var(--menu-search-border);
+    border-radius: 5px;
+    background: var(--menu-search-bg);
+    color: var(--text, #292920);
+    box-shadow: 0 3px 12px var(--menu-search-shadow);
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+    .menu-search:hover {
+        border-color: var(--menu-accent);
+    }
+
+    .menu-search:focus-within {
+        border-color: var(--menu-accent);
+        box-shadow: 0 0 0 3px color-mix( in srgb, var(--menu-accent) 20%, transparent );
+    }
+
+    .menu-search > i {
+        flex-shrink: 0;
+        color: var(--menu-accent);
+        font-size: 1.25rem;
+    }
+
+    .menu-search input {
+        width: 100%;
+        min-width: 0;
+        padding: 15px 0;
+        border: 0;
+        outline: none;
+        background: transparent;
+        color: var(--text, #292920);
+        font-family: "Be Vietnam Pro", sans-serif;
+        font-size: .98rem;
+        line-height: 1.5;
+    }
+
+        .menu-search input::placeholder {
+            color: var(--muted, #77776e);
+            opacity: 1;
+        }
+
+        .menu-search input:focus {
+            outline: none;
+            box-shadow: none;
+        }
+
+        .menu-search input::-webkit-search-cancel-button {
+            display: none;
+        }
+
+.menu-search-clear {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--muted, #77776e);
+    cursor: pointer;
+}
+
+    .menu-search-clear:hover {
+        background: var(--menu-accent-soft);
+        color: var(--text, #292920);
+    }
+
+    .menu-search-clear[hidden] {
+        display: none !important;
+    }
+
+/* CATEGORY FILTERS */
+
+.menu-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+}
+
+.menu-filter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 10px 17px;
+    border: 1px solid var(--menu-line);
+    border-radius: 3px;
+    background: transparent;
+    color: var(--text, #292920);
+    font-family: "Be Vietnam Pro", sans-serif;
+    font-size: .9rem;
+    font-weight: 500;
+    line-height: 1.4;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color .2s ease, background-color .2s ease, border-color .2s ease;
+}
+
+    .menu-filter:hover {
+        border-color: var(--menu-accent);
+        background: var(--menu-accent-soft);
+        color: var(--menu-accent);
+    }
+
+    .menu-filter.active {
+        border-color: var(--menu-accent);
+        background: var(--menu-accent);
+        color: #fff;
+    }
+
+[data-theme="dark"] .menu-filter.active,
+[data-bs-theme="dark"] .menu-filter.active,
+.dark-mode .menu-filter.active,
+body.dark-mode .menu-filter.active {
+    color: #26251e;
+}
+
+.menu-filter:focus-visible {
+    outline: 2px solid var(--menu-accent);
+    outline-offset: 3px;
+}
+
+/* RESULT COUNT */
+
+.menu-result-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 24px 0 12px;
+}
+
+    .menu-result-bar #menuResultCount {
+        color: var(--menu-accent);
+        font-size: .95rem;
+        font-weight: 600;
+    }
+
+.menu-result-caption {
+    color: var(--muted, #77776e);
+    font-size: .7rem;
+    font-weight: 600;
+    letter-spacing: .14em;
+}
+
+/* MENU GROUPS */
+
+.menu-group {
+    margin-top: 34px;
+}
+
+    .menu-group + .menu-group {
+        margin-top: 48px;
+    }
+
+.menu-group-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 10px;
+    padding-bottom: 17px;
+    border-bottom: 1px solid var(--menu-line);
+}
+
+.menu-group-kicker {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--menu-accent);
+    font-size: .7rem;
+    font-weight: 600;
+    letter-spacing: .15em;
+    line-height: 1.6;
+}
+
+.menu-group-heading h2 {
+    margin: 0;
+    color: var(--text, #292920);
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 2.25rem;
+    font-weight: 400;
+    letter-spacing: -.025em;
+    line-height: 1.3;
+}
+
+.menu-group-count {
+    color: var(--muted, #77776e);
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 1.1rem;
+    font-style: italic;
+}
+
+/* DISH ROWS */
+
+.menu-dishes {
+    display: flex;
+    flex-direction: column;
+}
+
+.menu-dish {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr);
+    align-items: center;
+    gap: 24px;
+    padding: 23px 0;
+    border-bottom: 1px solid var(--menu-line);
+}
+
+    .menu-dish:last-child {
+        border-bottom: 0;
+    }
+
+.menu-dish-image {
+    display: block;
+    width: 120px;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border-radius: 3px;
+    background: var(--soft, #f0efe8);
+}
+
+    .menu-dish-image img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform .45s ease;
+    }
+
+    .menu-dish-image:hover img {
+        transform: scale(1.05);
+    }
+
+.menu-dish-info {
+    min-width: 0;
+}
+
+/* TITLE — DOTTED LEADER — PRICE */
+
+.menu-dish-title-row {
+    display: flex;
+    align-items: baseline;
+    gap: 13px;
+    width: 100%;
+    min-width: 0;
+}
+
+    .menu-dish-title-row h3 {
+        flex: 0 1 auto;
+        min-width: 0;
+        margin: 0;
+        color: var(--text, #292920);
+        font-family: "Playfair Display", Georgia, serif;
+        font-size: 1.65rem;
+        font-weight: 500;
+        line-height: 1.45;
+    }
+
+        .menu-dish-title-row h3 a {
+            color: inherit;
+            text-decoration: none;
+            transition: color .2s ease;
+        }
+
+            .menu-dish-title-row h3 a:hover {
+                color: var(--menu-accent);
+            }
+
+.menu-dish-leader {
+    position: relative;
+    top: -.22em;
+    flex: 1 1 auto;
+    min-width: 20px;
+    height: 1px;
+    border-bottom: 2px dotted var(--menu-leader);
+}
+
+.menu-dish-price {
+    flex: 0 0 auto;
+    color: var(--menu-accent);
+    font-size: 1.12rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.menu-dish-info > p {
+    margin: 9px 0 11px;
+    color: var(--muted, #77776e);
+    font-size: .98rem;
+    line-height: 1.9;
+}
+
+.menu-dish-tag {
+    display: inline-block;
+    color: var(--menu-accent);
+    font-size: .68rem;
+    font-weight: 600;
+    letter-spacing: .13em;
+}
+
+/* EMPTY STATE */
+
+.menu-empty {
+    padding: 70px 20px;
+    text-align: center;
+}
+
+    .menu-empty > i {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 52px;
+        height: 52px;
+        margin-bottom: 18px;
+        border: 1px solid var(--menu-line);
+        border-radius: 50%;
+        color: var(--menu-accent);
+        font-size: 1.2rem;
+    }
+
+    .menu-empty h2 {
+        margin: 0 0 12px;
+        color: var(--text, #292920);
+        font-family: "Playfair Display", Georgia, serif;
+        font-size: 2rem;
+        font-weight: 400;
+    }
+
+    .menu-empty p {
+        margin: 0 0 22px;
+        color: var(--muted, #77776e);
+        font-size: .95rem;
+        line-height: 1.8;
+    }
+
+.menu-reset {
+    min-height: 44px;
+    padding: 11px 20px;
+    border: 1px solid var(--menu-accent);
+    border-radius: 3px;
+    background: var(--menu-accent);
+    color: #fff;
+    font-family: "Be Vietnam Pro", sans-serif;
+    font-size: .9rem;
+    cursor: pointer;
+}
+
+    .menu-reset:hover {
+        opacity: .86;
+    }
+
+[data-theme="dark"] .menu-reset,
+[data-bs-theme="dark"] .menu-reset,
+.dark-mode .menu-reset,
+body.dark-mode .menu-reset {
+    color: #26251e;
+}
+
+/* FOOTER */
+
+.menu-footer-note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 17px;
+    margin-top: 65px;
+    padding-top: 24px;
+    border-top: 1px solid var(--menu-line);
+}
+
+    .menu-footer-note > span {
+        width: 35px;
+        height: 1px;
+        background: var(--menu-line);
+    }
+
+    .menu-footer-note p {
+        margin: 0;
+        color: var(--muted, #77776e);
+        font-size: .67rem;
+        font-weight: 600;
+        letter-spacing: .14em;
+        text-align: center;
+    }
+
+/* TABLET */
+
+@media (max-width: 767.98px) {
+    .menu-page .menu-container {
+        padding-top: 24px;
+        padding-bottom: 55px;
+    }
+
+    .menu-intro {
+        padding-top: 40px;
+    }
+
+    .menu-dish {
+        grid-template-columns: 105px minmax(0, 1fr);
+        gap: 18px;
+    }
+
+    .menu-dish-image {
+        width: 105px;
+    }
+
+    .menu-dish-title-row h3 {
+        font-size: 1.45rem;
+    }
+
+    .menu-dish-price {
+        font-size: 1rem;
+    }
+
+    .menu-dish-info > p {
+        font-size: .91rem;
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 575.98px) {
+    .menu-page .menu-container {
+        padding-top: 18px;
+        padding-bottom: 42px;
+    }
+
+    .menu-header {
+        align-items: flex-start;
+        gap: 12px;
+        padding-bottom: 17px;
+    }
+
+    .menu-brand-name {
+        font-size: 1.13rem;
+        letter-spacing: .08em;
+    }
+
+    .menu-brand-subtitle {
+        font-size: .54rem;
+        letter-spacing: .1em;
+    }
+
+    .menu-header-note span:first-child {
+        font-size: .63rem;
+    }
+
+    .menu-header-note span:last-child {
+        max-width: 145px;
+        font-size: .74rem;
+        line-height: 1.5;
+    }
+
+    .menu-intro {
+        padding: 35px 0 28px;
+    }
+
+        .menu-intro h1 {
+            font-size: clamp(2.6rem, 11vw, 3.5rem);
+        }
+
+        .menu-intro p {
+            margin-top: 14px;
+            font-size: .93rem;
+            line-height: 1.85;
+        }
+
+    .menu-toolbar {
+        gap: 15px;
+        padding: 18px 0;
+    }
+
+    .menu-search {
+        min-height: 54px;
+        padding: 0 13px;
+    }
+
+        .menu-search input {
+            font-size: .9rem;
+        }
+
+    .menu-filters {
+        gap: 7px;
+    }
+
+    .menu-filter {
+        min-height: 38px;
+        padding: 8px 12px;
+        font-size: .81rem;
+    }
+
+    .menu-result-bar {
+        padding-top: 20px;
+    }
+
+    .menu-result-caption {
+        font-size: .58rem;
+        letter-spacing: .08em;
+    }
+
+    .menu-group {
+        margin-top: 28px;
+    }
+
+        .menu-group + .menu-group {
+            margin-top: 38px;
+        }
+
+    .menu-group-heading {
+        padding-bottom: 13px;
+    }
+
+    .menu-group-kicker {
+        font-size: .61rem;
+    }
+
+    .menu-group-heading h2 {
+        font-size: 1.9rem;
+    }
+
+    .menu-dish {
+        grid-template-columns: 88px minmax(0, 1fr);
+        gap: 13px;
+        padding: 18px 0;
+    }
+
+    .menu-dish-image {
+        width: 88px;
+    }
+
+    .menu-dish-title-row {
+        flex-wrap: wrap;
+        gap: 5px 9px;
+    }
+
+        .menu-dish-title-row h3 {
+            flex: 0 1 auto;
+            font-size: 1.25rem;
+            line-height: 1.4;
+        }
+
+    .menu-dish-leader {
+        display: none;
+    }
+
+    .menu-dish-price {
+        font-size: .93rem;
+    }
+
+    .menu-dish-info > p {
+        margin: 7px 0 9px;
+        font-size: .85rem;
+        line-height: 1.7;
+    }
+
+    .menu-dish-tag {
+        font-size: .59rem;
+    }
+
+    .menu-empty {
+        padding: 50px 8px;
+    }
+
+        .menu-empty h2 {
+            font-size: 1.7rem;
+        }
+
+        .menu-empty p {
+            font-size: .88rem;
+        }
+
+    .menu-footer-note {
+        gap: 10px;
+        margin-top: 45px;
+        padding-top: 20px;
+    }
+
+        .menu-footer-note > span {
+            width: 20px;
+        }
+
+        .menu-footer-note p {
+            font-size: .56rem;
+            letter-spacing: .08em;
+        }
+}
+
+/* EXTRA SMALL MOBILE */
+
+@media (max-width: 360px) {
+    .menu-header-note span:last-child {
+        max-width: 110px;
+    }
+
+    .menu-dish {
+        grid-template-columns: 74px minmax(0, 1fr);
+        gap: 11px;
+    }
+
+    .menu-dish-image {
+        width: 74px;
+    }
+
+    .menu-dish-title-row {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 3px;
+    }
+
+        .menu-dish-title-row h3 {
+            font-size: 1.16rem;
+        }
+
+    .menu-dish-price {
+        font-size: .88rem;
+    }
+
+    .menu-dish-info > p {
+        font-size: .8rem;
+    }
+
+    .menu-filter {
+        padding: 7px 9px;
+        font-size: .75rem;
+    }
+}
+
+/* ACCESSIBILITY */
+
+.menu-page button:focus-visible,
+.menu-page a:focus-visible {
+    outline: 2px solid var(--menu-accent);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .menu-page *,
+    .menu-page *::before,
+    .menu-page *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}
+
+/* ==========================================================
+   TYPOGRAPHY BOOST — MENU LABELS & SECTION MARKERS
+   ========================================================== */
+
+/* Số thứ tự nhóm món: 01, 02, 03, 04 */
+.menu-group-count {
+    font-size: 1.65rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+}
+
+/* MENU SELECTION */
+.menu-result-caption {
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+}
+
+/* Tổng số món ăn */
+.menu-result-bar #menuResultCount {
+    font-size: 1.12rem;
+    font-weight: 600;
+}
+
+/* BEGIN YOUR EXPERIENCE, FROM OUR KITCHEN,
+   A SWEET FINISH, SOMETHING TO SIP */
+.menu-group-kicker {
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    line-height: 1.8;
+}
+
+/* TRÈS BOND · MADE WITH CARE */
+.menu-footer-note p {
+    font-size: 0.84rem;
+    font-weight: 600;
+    letter-spacing: 0.17em;
+}
+
+/* Tăng khoảng cách để chữ lớn vẫn thoáng */
+.menu-group-heading {
+    padding-bottom: 20px;
+}
+
+.menu-result-bar {
+    padding-top: 28px;
+    padding-bottom: 14px;
+}
+
+/* Mobile: giữ chữ lớn nhưng không làm tràn màn hình */
+@media (max-width: 575.98px) {
+    .menu-group-count {
+        font-size: 1.35rem;
+    }
+
+    .menu-result-caption {
+        font-size: 0.7rem;
+        letter-spacing: 0.09em;
+    }
+
+    .menu-result-bar #menuResultCount {
+        font-size: 1rem;
+    }
+
+    .menu-group-kicker {
+        font-size: 0.73rem;
+        letter-spacing: 0.1em;
+    }
+
+    .menu-footer-note p {
+        font-size: 0.67rem;
+        letter-spacing: 0.09em;
+    }
+}
+
+@media (max-width: 360px) {
+    .menu-result-caption {
+        font-size: 0.62rem;
+        letter-spacing: 0.05em;
+    }
+
+    .menu-footer-note {
+        gap: 7px;
+    }
+
+        .menu-footer-note p {
+            font-size: 0.59rem;
+            letter-spacing: 0.06em;
+        }
+}
+/* ==========================================================
+   THEME FIX — TRÈS BOND MENU
+   Hỗ trợ các cách đặt theme phổ biến
+   ========================================================== */
+
+/* LIGHT THEME */
+.menu-page {
+    --menu-page-bg: #faf8f1;
+    --menu-surface: #fffefb;
+    --menu-text: #30382c;
+    --menu-muted: #66685e;
+    --menu-line: #e5e0d5;
+    --menu-accent: #536747;
+    --menu-accent-hover: #405438;
+    --menu-accent-soft: #f0ede4;
+    --menu-search-bg: #fffefb;
+    --menu-search-border: #c8c5b8;
+    --menu-search-shadow: rgba(48, 56, 44, 0.07);
+    --menu-leader: #b8b7a8;
+    min-height: 70vh;
+    background-color: var(--menu-page-bg);
+    color: var(--menu-text);
+}
+
+/* DARK THEME */
+:root[data-theme="dark"] .menu-page,
+html[data-theme="dark"] .menu-page,
+body[data-theme="dark"] .menu-page,
+[data-bs-theme="dark"] .menu-page,
+.dark-mode .menu-page,
+body.dark-mode .menu-page,
+html.dark .menu-page,
+body.dark .menu-page {
+    --menu-page-bg: #0a0a0a;
+    --menu-surface: #171817;
+    --menu-text: #f5f1e8;
+    --menu-muted: #c9c3b8;
+    --menu-line: #3b3a32;
+    --menu-accent: #d4af7c;
+    --menu-accent-hover: #ead9ae;
+    --menu-accent-soft: #29271f;
+    --menu-search-bg: #171817;
+    --menu-search-border: #655d4b;
+    --menu-search-shadow: rgba(0, 0, 0, 0.2);
+    --menu-leader: #686654;
+    background-color: var(--menu-page-bg);
+    color: var(--menu-text);
+}
+
+/*
+   Nền của toàn bộ vùng trang menu.
+   Chỉ áp dụng khi trang hiện tại có .menu-page.
+*/
+body:has(.menu-page) {
+    background-color: #faf8f1;
+    color: #30382c;
+}
+
+    body:has(.menu-page):is(.dark-mode, .dark),
+    body:has(.menu-page)[data-theme="dark"],
+    body:has(.menu-page)[data-bs-theme="dark"],
+    html[data-theme="dark"] body:has(.menu-page),
+    html[data-bs-theme="dark"] body:has(.menu-page),
+    html.dark body:has(.menu-page) {
+        background-color: #0a0a0a;
+        color: #f5f1e8;
+    }
+
+/* Đồng bộ chữ chính */
+.menu-page .menu-brand-name,
+.menu-page .menu-intro h1,
+.menu-page .menu-group-heading h2,
+.menu-page .menu-dish-title-row h3,
+.menu-page .menu-empty h2 {
+    color: var(--menu-text);
+}
+
+/* Đồng bộ chữ phụ */
+.menu-page .menu-brand-subtitle,
+.menu-page .menu-header-note span:last-child,
+.menu-page .menu-intro p,
+.menu-page .menu-dish-info > p,
+.menu-page .menu-result-caption,
+.menu-page .menu-group-count,
+.menu-page .menu-footer-note p {
+    color: var(--menu-muted);
+}
+
+/* Ô tìm kiếm */
+.menu-page .menu-search {
+    background-color: var(--menu-search-bg);
+    color: var(--menu-text);
+}
+
+    .menu-page .menu-search input {
+        background-color: transparent;
+        color: var(--menu-text);
+    }
+
+        .menu-page .menu-search input::placeholder {
+            color: var(--menu-muted);
+            opacity: 1;
+        }
+
+/* Nút lọc chưa được chọn */
+.menu-page .menu-filter {
+    color: var(--menu-text);
+    border-color: var(--menu-line);
+}
+
+    .menu-page .menu-filter:hover {
+        background-color: var(--menu-accent-soft);
+        color: var(--menu-accent);
+    }
+
+    /* Nút lọc đang chọn */
+    .menu-page .menu-filter.active {
+        background-color: var(--menu-accent);
+        border-color: var(--menu-accent);
+        color: #fff;
+    }
+
+:root[data-theme="dark"] .menu-page .menu-filter.active,
+body[data-theme="dark"] .menu-page .menu-filter.active,
+[data-bs-theme="dark"] .menu-page .menu-filter.active,
+.dark-mode .menu-page .menu-filter.active,
+body.dark-mode .menu-page .menu-filter.active,
+html.dark .menu-page .menu-filter.active {
+    color: #17140f;
+}
+
+/* Đường phân cách và các thành phần phụ */
+.menu-page .menu-header,
+.menu-page .menu-toolbar,
+.menu-page .menu-group-heading,
+.menu-page .menu-dish,
+.menu-page .menu-footer-note {
+    border-color: var(--menu-line);
+}
+
+.menu-page .menu-dish-image {
+    background-color: var(--menu-surface);
+}
+
+/* Giá, nhãn và số lượng */
+.menu-page .menu-dish-price,
+.menu-page .menu-result-bar #menuResultCount {
+    color: var(--menu-accent);
+}
+
+/* ==========================================================
+   EMPTY STATE — TRẠNG THÁI KHÔNG CÓ KẾT QUẢ
+   ========================================================== */
+
+.menu-page .menu-empty {
+    margin-top: 32px;
+    padding: 48px 24px;
+    border: 1px solid var(--menu-line);
+    border-radius: 4px;
+    background-color: var(--menu-surface);
+    text-align: center;
+}
+
+    .menu-page .menu-empty > i {
+        display: inline-block;
+        width: auto;
+        height: auto;
+        margin-bottom: 18px;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        color: var(--menu-accent);
+        font-size: 2.4rem;
+        line-height: 1;
+    }
+
+    .menu-page .menu-empty h2 {
+        margin: 0 0 12px;
+        color: var(--menu-text);
+        font-family: "Playfair Display", Georgia, serif;
+        font-size: 2rem;
+        font-weight: 400;
+    }
+
+    .menu-page .menu-empty p {
+        max-width: 440px;
+        margin: 0 auto 22px;
+        color: var(--menu-muted);
+        font-size: 0.95rem;
+        line-height: 1.8;
+    }
+
+.menu-page .menu-reset {
+    border-color: var(--menu-accent);
+    background-color: var(--menu-accent);
+    color: #fff;
+}
+
+:root[data-theme="dark"] .menu-page .menu-reset,
+body[data-theme="dark"] .menu-page .menu-reset,
+[data-bs-theme="dark"] .menu-page .menu-reset,
+.dark-mode .menu-page .menu-reset,
+body.dark-mode .menu-page .menu-reset,
+html.dark .menu-page .menu-reset {
+    color: #17140f;
+}
+
+.menu-page .menu-reset:hover {
+    filter: brightness(1.08);
+    opacity: 1;
+}
+
+/* Chế độ tối: đảm bảo vùng rỗng cũng tối */
+:root[data-theme="dark"] .menu-page .menu-empty,
+body[data-theme="dark"] .menu-page .menu-empty,
+[data-bs-theme="dark"] .menu-page .menu-empty,
+.dark-mode .menu-page .menu-empty,
+body.dark-mode .menu-page .menu-empty,
+html.dark .menu-page .menu-empty {
+    background-color: #171817;
+}
+
+/* Mobile */
+@media (max-width: 575.98px) {
+    .menu-page .menu-empty {
+        margin-top: 24px;
+        padding: 38px 16px;
+    }
+
+        .menu-page .menu-empty > i {
+            font-size: 2rem;
+        }
+
+        .menu-page .menu-empty h2 {
+            font-size: 1.7rem;
+        }
+
+        .menu-page .menu-empty p {
+            font-size: 0.88rem;
+        }
+}

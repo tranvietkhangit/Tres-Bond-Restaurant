@@ -1,0 +1,311 @@
+﻿
+/* ========================================
+   TRÈS BOND - ABOUT PAGE
+======================================== */
+
+.about-hero {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 570px;
+    overflow: hidden;
+    background: linear-gradient( 90deg, rgba(20, 24, 19, 0.88) 0%, rgba(20, 24, 19, 0.63) 48%, rgba(20, 24, 19, 0.18) 100% ), url("/img/about/restaurant-hero.png") center 55% / cover no-repeat, #252820;
+    color: #f7f2e8;
+}
+
+.about-hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient( 0deg, rgba(0, 0, 0, 0.16), transparent 55% );
+    pointer-events: none;
+}
+
+.about-hero-content {
+    position: relative;
+    z-index: 1;
+    padding-top: 70px;
+    padding-bottom: 70px;
+}
+
+.about-eyebrow {
+    display: inline-block;
+    margin-bottom: 20px;
+    color: var(--accent);
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    line-height: 1.8;
+}
+
+.about-hero .about-eyebrow,
+.about-experience .about-eyebrow {
+    color: #d9c08d;
+}
+
+.about-hero h1,
+.about-experience h2 {
+    margin: 0 0 24px;
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: clamp(2.5rem, 5vw, 4.6rem);
+    font-weight: 500;
+    line-height: 1.2;
+}
+
+    .about-hero h1 em,
+    .about-section-title em,
+    .about-experience h2 em {
+        color: #c9ac70;
+        font-weight: 400;
+    }
+
+.about-hero-content > p,
+.about-experience-content > p {
+    max-width: 560px;
+    margin-bottom: 30px;
+    color: rgba(247, 242, 232, 0.82);
+    font-size: 1rem;
+    line-height: 1.9;
+}
+
+.about-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 48px;
+    padding: 12px 23px;
+    border: 1px solid #c9ac70;
+    background: #c9ac70;
+    color: #22251f;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
+}
+
+    .about-cta:hover {
+        transform: translateY(-2px);
+        border-color: #dfc794;
+        background: #dfc794;
+        color: #22251f;
+    }
+
+.section-padding {
+    padding-top: 100px;
+    padding-bottom: 100px;
+}
+
+.about-story {
+    background: var(--page-bg);
+    color: var(--text-color);
+}
+
+.about-image-wrap {
+    position: relative;
+    min-height: 420px;
+    overflow: hidden;
+    background: var(--surface);
+}
+
+.about-story-image {
+    display: block;
+    width: 100%;
+    height: 480px;
+    object-fit: cover;
+}
+
+.about-image-caption {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 28px;
+    background: linear-gradient( transparent, rgba(0, 0, 0, 0.75) );
+    color: #fff;
+}
+
+    .about-image-caption span {
+        font-family: "Playfair Display", Georgia, serif;
+        font-size: 1.5rem;
+        letter-spacing: 0.12em;
+    }
+
+    .about-image-caption small {
+        color: rgba(255, 255, 255, 0.8);
+        letter-spacing: 0.08em;
+    }
+
+.about-section-title {
+    margin: 0 0 25px;
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: clamp(2rem, 3.5vw, 3.2rem);
+    font-weight: 500;
+    line-height: 1.35;
+}
+
+.about-story p {
+    color: var(--muted-text);
+    font-size: 0.96rem;
+    line-height: 2;
+}
+
+.about-signature {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 30px;
+    color: var(--text-color);
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 1.1rem;
+    font-style: italic;
+}
+
+.about-signature-line {
+    width: 42px;
+    height: 1px;
+    background: var(--accent);
+}
+
+.about-values {
+    background: var(--surface);
+    color: var(--text-color);
+}
+
+.about-section-heading {
+    max-width: 700px;
+    margin: 0 auto 20px;
+}
+
+.about-value-card {
+    height: 100%;
+    padding: 38px 30px;
+    border: 1px solid var(--border-color);
+    background: var(--page-bg);
+    transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+    .about-value-card:hover {
+        transform: translateY(-5px);
+        border-color: var(--accent);
+    }
+
+.about-value-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 54px;
+    margin-bottom: 25px;
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+    color: var(--accent);
+    font-size: 1.35rem;
+}
+
+.about-value-card h3 {
+    margin-bottom: 15px;
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 1.55rem;
+    font-weight: 500;
+}
+
+.about-value-card p {
+    margin-bottom: 0;
+    color: var(--muted-text);
+    font-size: 0.93rem;
+    line-height: 1.9;
+}
+
+.about-experience {
+    position: relative;
+    padding: 100px 0;
+    overflow: hidden;
+    background: linear-gradient( rgba(24, 28, 22, 0.86), rgba(24, 28, 22, 0.9) ), url("/img/about/restaurant-hero.png") center / cover no-repeat, #252820;
+    color: #f7f2e8;
+    text-align: center;
+}
+
+.about-experience-content {
+    max-width: 760px;
+    margin: 0 auto;
+}
+
+.about-experience h2 {
+    font-size: clamp(2.2rem, 4vw, 3.6rem);
+}
+
+.about-experience-content > p {
+    margin-right: auto;
+    margin-left: auto;
+}
+
+@media (max-width: 991.98px) {
+    .about-hero {
+        min-height: 500px;
+    }
+
+    .section-padding {
+        padding-top: 75px;
+        padding-bottom: 75px;
+    }
+
+    .about-story-image {
+        height: 400px;
+    }
+
+    .about-experience {
+        padding: 75px 0;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .about-hero {
+        min-height: 470px;
+        background-position: 58% center;
+    }
+
+    .about-hero-content {
+        padding-top: 55px;
+        padding-bottom: 55px;
+    }
+
+    .about-hero h1 {
+        font-size: 2.45rem;
+    }
+
+    .section-padding {
+        padding-top: 55px;
+        padding-bottom: 55px;
+    }
+
+    .about-image-wrap {
+        min-height: 300px;
+    }
+
+    .about-story-image {
+        height: 330px;
+    }
+
+    .about-value-card {
+        padding: 28px 24px;
+    }
+
+    .about-experience {
+        padding: 65px 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .about-cta,
+    .about-value-card {
+        transition: none;
+    }
+
+        .about-value-card:hover,
+        .about-cta:hover {
+            transform: none;
+        }
+}

@@ -1,0 +1,229 @@
+﻿<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - TRÈS BOND</title>
+
+    <script>
+        (function () {
+            try {
+                const savedTheme = localStorage.getItem("tresbon-theme");
+                document.documentElement.dataset.theme =
+                    savedTheme === "dark" ? "dark" : "light";
+            } catch {
+                document.documentElement.dataset.theme = "light";
+            }
+        })();
+    </script>
+
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css"
+          asp-append-version="true" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap"
+          rel="stylesheet">
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet"
+          href="~/css/back-to-top.css"
+          asp-append-version="true" />
+    <link rel="stylesheet"
+          href="~/css/site.css"
+          asp-append-version="true" />
+
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <header class="site-header">
+        <nav class="navbar navbar-expand-lg tresbon-navbar">
+            <div class="container">
+                <a class="navbar-brand tresbon-brand"
+                   asp-controller="Home"
+                   asp-action="Index"
+                   aria-label="TRÈS BOND - Trang chủ">
+                    <img id="tresbonLogo"
+                         src="~/img/logo/tresbon-logo-light.png"
+                         data-light-logo="/img/logo/tresbon-logo-light.png"
+                         data-dark-logo="/img/logo/tresbon-logo-dark.png"
+                         alt="Logo Très Bond"
+                         class="tresbon-logo" />
+                </a>
+
+                <button class="navbar-toggler"
+                        type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#mainNavbar"
+                        aria-controls="mainNavbar"
+                        aria-expanded="false"
+                        aria-label="Mở menu">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="mainNavbar">
+                    @{
+                        var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+                        var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+                    }
+
+                    <ul class="navbar-nav mx-auto align-items-lg-center">
+                        <li class="nav-item">
+                            <a class="nav-link @(currentController == "Home" && currentAction == "Index" ? "active" : "")"
+                               asp-controller="Home"
+                               asp-action="Index"
+                               aria-current="@(currentController == "Home" && currentAction == "Index" ? "page" : null)">
+                                Trang chủ
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link @(currentController == "Menus" ? "active" : "")"
+                               asp-controller="Menus"
+                               asp-action="Index"
+                               aria-current="@(currentController == "Menus" ? "page" : null)">
+                                Thực đơn
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link @(currentController == "Reservations" ? "active" : "")"
+                               asp-controller="Reservations"
+                               asp-action="Create"
+                               aria-current="@(currentController == "Reservations" ? "page" : null)">
+                                Đặt bàn
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link @(currentController == "Home" && currentAction == "About" ? "active" : "")"
+                               asp-controller="Home"
+                               asp-action="About"
+                               aria-current="@(currentController == "Home" && currentAction == "About" ? "page" : null)">
+                                Về chúng tôi
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link @(currentController == "Home" && currentAction == "Contact" ? "active" : "")"
+                               asp-controller="Home"
+                               asp-action="Contact"
+                               aria-current="@(currentController == "Home" && currentAction == "Contact" ? "page" : null)">
+                                Liên hệ
+                            </a>
+                        </li>
+                    </ul>
+
+                    <div class="navbar-actions">
+                        <button id="themeToggle"
+                                class="theme-toggle"
+                                type="button"
+                                aria-label="Chuyển giao diện"
+                                title="Chuyển giao diện">
+                            <span id="themeIcon" aria-hidden="true">☾</span>
+                        </button>
+
+                        <a class="btn btn-booking"
+                           asp-controller="Reservations"
+                           asp-action="Create">
+                            Đặt bàn ngay
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="site-main">
+        @RenderBody()
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <div class="row gy-4">
+                <div class="col-lg-5">
+                    <a class="footer-brand"
+                       asp-controller="Home"
+                       asp-action="Index">
+                        TRÈS BOND
+                    </a>
+
+                    <p class="footer-description">
+                        Không chỉ là một bữa ăn, mà còn là hành trình
+                        khám phá hương vị, sự tinh tế và những khoảnh
+                        khắc đáng nhớ.
+                    </p>
+                </div>
+
+                <div class="col-6 col-lg-3">
+                    <h6>Khám phá</h6>
+
+                    <a asp-controller="Home"
+                       asp-action="Index">
+                        Trang chủ
+                    </a>
+
+                    <a asp-controller="Menus"
+                       asp-action="Index">
+                        Thực đơn
+                    </a>
+
+                    <a asp-controller="Reservations"
+                       asp-action="Create">
+                        Đặt bàn
+                    </a>
+
+                    <a asp-controller="Home"
+                       asp-action="About">
+                        Về chúng tôi
+                    </a>
+                    <a asp-controller="Home"
+                       asp-action="Contact">
+                        Liên hệ
+                    </a>
+                </div>
+
+                <div class="col-6 col-lg-4">
+                    <h6>Liên hệ</h6>
+
+                    <p>
+                        Đà Lạt, Lâm Đồng, Việt Nam
+                    </p>
+
+                    <p>
+                        Fine Dining · Culinary Experience
+                    </p>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <span>
+                    © @DateTime.Now.Year Très Bond. All rights reserved.
+                </span>
+
+                <span>
+                    An exceptional dining experience.
+                </span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+    <button type="button"
+            id="backToTop"
+            class="back-to-top"
+            aria-label="Cuộn lên đầu trang"
+            aria-hidden="true"
+            tabindex="-1"
+            title="Lên đầu trang">
+        <i class="bi bi-arrow-up" aria-hidden="true"></i>
+    </button>
+    <script src="~/js/back-to-top.js"
+            asp-append-version="true"></script>
+</body>
+
+</html>

@@ -1,0 +1,481 @@
+﻿
+/* ==========================================================
+   TRÈS BOND — MENU DETAIL
+   Elegant Fine Dining · Readable Typography · Responsive
+   ========================================================== */
+
+.menu-detail-page {
+    --detail-bg: #faf8f1;
+    --detail-surface: #fffefb;
+    --detail-text: #30382c;
+    --detail-muted: #68685d;
+    --detail-line: #e5e0d5;
+    --detail-accent: #536747;
+    --detail-accent-soft: #f0ede4;
+    --detail-shadow: rgba(48, 56, 44, 0.06);
+    min-height: 75vh;
+    padding: 36px 0 0;
+    background: var(--detail-bg);
+    color: var(--detail-text);
+    font-size: 17px;
+    line-height: 1.8;
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.menu-detail-container {
+    width: min(1200px, calc(100% - 48px));
+    margin: 0 auto;
+}
+
+/* Breadcrumb */
+.menu-detail-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 38px;
+    color: var(--detail-muted);
+    font-size: 1rem;
+    line-height: 1.7;
+    letter-spacing: 0.02em;
+}
+
+    .menu-detail-breadcrumb a {
+        color: var(--detail-accent);
+        text-decoration: none;
+        transition: opacity 0.2s ease;
+    }
+
+        .menu-detail-breadcrumb a:hover {
+            opacity: 0.7;
+        }
+
+/* Main layout */
+.menu-detail-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    align-items: center;
+    gap: clamp(36px, 5vw, 76px);
+}
+
+/* Dish image */
+.menu-detail-image {
+    position: relative;
+    display: flex;
+    min-height: 480px;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: var(--detail-surface);
+    border: 1px solid var(--detail-line);
+}
+
+    .menu-detail-image img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        min-height: 480px;
+        max-height: 640px;
+        object-fit: cover;
+    }
+
+.menu-detail-image-placeholder {
+    display: flex;
+    width: 100%;
+    min-height: 480px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    color: var(--detail-accent);
+    background: radial-gradient( ellipse at center, var(--detail-accent-soft), var(--detail-surface) 70% );
+}
+
+    .menu-detail-image-placeholder i {
+        font-size: 4.5rem;
+        opacity: 0.7;
+    }
+
+    .menu-detail-image-placeholder span {
+        font-family: Georgia, serif;
+        font-size: 1rem;
+        letter-spacing: 0.3em;
+    }
+
+/* Dish information */
+.menu-detail-info {
+    padding: 24px 0;
+}
+
+.menu-detail-eyebrow {
+    margin: 0 0 22px;
+    color: var(--detail-accent);
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.13em;
+    line-height: 1.8;
+    text-transform: uppercase;
+}
+
+.menu-detail-info h1 {
+    margin: 0;
+    color: var(--detail-text);
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: clamp(2.8rem, 4.5vw, 4.5rem);
+    font-weight: 400;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.menu-detail-divider {
+    width: 72px;
+    height: 2px;
+    margin: 30px 0;
+    background: var(--detail-accent);
+}
+
+.menu-detail-description {
+    max-width: 520px;
+    margin: 0 0 34px;
+    color: var(--detail-muted);
+    font-size: 1.15rem;
+    line-height: 2;
+}
+
+/* Price */
+.menu-detail-price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 26px 0;
+    border-top: 1px solid var(--detail-line);
+    border-bottom: 1px solid var(--detail-line);
+}
+
+    .menu-detail-price span {
+        color: var(--detail-muted);
+        font-size: 1.05rem;
+    }
+
+    .menu-detail-price strong {
+        color: var(--detail-accent);
+        font-family: "Playfair Display", Georgia, serif;
+        font-size: clamp(1.8rem, 3vw, 2.4rem);
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+    }
+
+/* Availability */
+.menu-detail-availability {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 28px;
+    font-size: 1.05rem;
+    line-height: 1.7;
+}
+
+.availability-dot {
+    width: 10px;
+    height: 10px;
+    flex: 0 0 10px;
+    border-radius: 50%;
+}
+
+.is-available .availability-dot {
+    background: #64875a;
+    box-shadow: 0 0 0 5px rgba(100, 135, 90, 0.12);
+}
+
+.is-available {
+    color: var(--detail-text);
+}
+
+.is-unavailable .availability-dot {
+    background: #b66b58;
+    box-shadow: 0 0 0 5px rgba(182, 107, 88, 0.12);
+}
+
+.is-unavailable {
+    color: #b66b58;
+}
+
+/* Back button */
+.menu-detail-back {
+    display: inline-flex;
+    min-height: 52px;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 34px;
+    padding: 14px 24px;
+    border: 1px solid var(--detail-accent);
+    color: var(--detail-accent);
+    background: transparent;
+    font-size: 1rem;
+    line-height: 1.5;
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+    .menu-detail-back i {
+        font-size: 1.15rem;
+    }
+
+    .menu-detail-back:hover {
+        color: #fff;
+        background: var(--detail-accent);
+    }
+
+/* Ingredients and allergy information */
+.menu-detail-extra {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px;
+    margin-top: 82px;
+}
+
+.menu-detail-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 22px;
+    padding: 34px;
+    border: 1px solid var(--detail-line);
+    background: var(--detail-surface);
+    box-shadow: 0 8px 30px var(--detail-shadow);
+}
+
+.menu-detail-card-icon {
+    display: flex;
+    width: 54px;
+    height: 54px;
+    flex: 0 0 54px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--detail-line);
+    color: var(--detail-accent);
+    font-size: 1.6rem;
+}
+
+.menu-detail-card h2 {
+    margin: 2px 0 16px;
+    color: var(--detail-text);
+    font-family: "Playfair Display", Georgia, serif;
+    font-size: 1.8rem;
+    font-weight: 400;
+    line-height: 1.4;
+}
+
+.menu-detail-card p {
+    margin: 0;
+    color: var(--detail-muted);
+    font-size: 1.05rem;
+    line-height: 1.95;
+    overflow-wrap: anywhere;
+}
+
+.menu-detail-card .menu-detail-muted {
+    font-style: italic;
+}
+
+/* Footer */
+.menu-detail-footer {
+    margin-top: 82px;
+    padding: 32px 16px;
+    border-top: 1px solid var(--detail-line);
+    text-align: center;
+}
+
+    .menu-detail-footer p {
+        margin: 0;
+        color: var(--detail-muted);
+        font-family: "Playfair Display", Georgia, serif;
+        font-size: 1.05rem;
+        font-style: italic;
+        line-height: 1.8;
+        letter-spacing: 0.04em;
+    }
+
+/* ==========================================================
+   DARK MODE
+   ========================================================== */
+
+:root[data-theme="dark"] .menu-detail-page,
+html[data-theme="dark"] .menu-detail-page,
+body[data-theme="dark"] .menu-detail-page,
+[data-bs-theme="dark"] .menu-detail-page,
+.dark-mode .menu-detail-page,
+body.dark-mode .menu-detail-page,
+html.dark .menu-detail-page,
+body.dark .menu-detail-page {
+    --detail-bg: #0a0a0a;
+    --detail-surface: #171817;
+    --detail-text: #f5f1e8;
+    --detail-muted: #c9c3b8;
+    --detail-line: #3b3a32;
+    --detail-accent: #d4af7c;
+    --detail-accent-soft: #29271f;
+    --detail-shadow: rgba(0, 0, 0, 0.18);
+}
+
+:root[data-theme="dark"] body:has(.menu-detail-page),
+body:has(.menu-detail-page).dark-mode,
+body:has(.menu-detail-page).dark,
+body:has(.menu-detail-page)[data-theme="dark"],
+body:has(.menu-detail-page)[data-bs-theme="dark"],
+html.dark body:has(.menu-detail-page) {
+    background: #0a0a0a;
+    color: #f5f1e8;
+}
+
+/* ==========================================================
+   RESPONSIVE
+   ========================================================== */
+
+@media (max-width: 900px) {
+    .menu-detail-hero {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 34px;
+    }
+
+    .menu-detail-image,
+    .menu-detail-image-placeholder {
+        min-height: 380px;
+    }
+
+        .menu-detail-image img {
+            min-height: 380px;
+            max-height: 520px;
+        }
+
+    .menu-detail-info {
+        padding: 0;
+    }
+
+        .menu-detail-info h1 {
+            font-size: clamp(2.6rem, 6vw, 3.6rem);
+        }
+
+    .menu-detail-extra {
+        margin-top: 56px;
+    }
+}
+
+@media (max-width: 600px) {
+    .menu-detail-page {
+        padding-top: 24px;
+        font-size: 16px;
+    }
+
+    .menu-detail-container {
+        width: calc(100% - 32px);
+    }
+
+    .menu-detail-breadcrumb {
+        gap: 9px;
+        margin-bottom: 26px;
+        font-size: 0.95rem;
+    }
+
+    .menu-detail-hero {
+        gap: 28px;
+    }
+
+    .menu-detail-image,
+    .menu-detail-image-placeholder {
+        min-height: 290px;
+    }
+
+        .menu-detail-image img {
+            min-height: 290px;
+            max-height: 410px;
+        }
+
+        .menu-detail-image-placeholder i {
+            font-size: 3.5rem;
+        }
+
+    .menu-detail-eyebrow {
+        margin-bottom: 16px;
+        font-size: 0.82rem;
+        letter-spacing: 0.1em;
+    }
+
+    .menu-detail-info h1 {
+        font-size: 2.7rem;
+        line-height: 1.2;
+    }
+
+    .menu-detail-divider {
+        margin: 22px 0;
+    }
+
+    .menu-detail-description {
+        margin-bottom: 24px;
+        font-size: 1.05rem;
+        line-height: 1.9;
+    }
+
+    .menu-detail-price {
+        padding: 20px 0;
+    }
+
+        .menu-detail-price span {
+            font-size: 1rem;
+        }
+
+        .menu-detail-price strong {
+            font-size: 1.9rem;
+        }
+
+    .menu-detail-availability {
+        margin-top: 24px;
+        font-size: 1rem;
+    }
+
+    .menu-detail-back {
+        min-height: 50px;
+        margin-top: 28px;
+        padding: 13px 18px;
+        font-size: 0.98rem;
+    }
+
+    .menu-detail-extra {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 18px;
+        margin-top: 48px;
+    }
+
+    .menu-detail-card {
+        gap: 16px;
+        padding: 24px 20px;
+    }
+
+    .menu-detail-card-icon {
+        width: 46px;
+        height: 46px;
+        flex-basis: 46px;
+        font-size: 1.4rem;
+    }
+
+    .menu-detail-card h2 {
+        margin-bottom: 12px;
+        font-size: 1.55rem;
+    }
+
+    .menu-detail-card p {
+        font-size: 1rem;
+        line-height: 1.85;
+    }
+
+    .menu-detail-footer {
+        margin-top: 50px;
+        padding: 26px 12px;
+    }
+
+        .menu-detail-footer p {
+            font-size: 1rem;
+        }
+}

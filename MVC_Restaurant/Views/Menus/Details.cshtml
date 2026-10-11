@@ -1,0 +1,138 @@
+﻿@model MVC_Restaurant.Models.MenuDetailViewModel
+
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<link rel="stylesheet"
+      href="~/css/menu-detail.css"
+      asp-append-version="true" />
+
+<main class="menu-detail-page">
+    <div class="menu-detail-container">
+
+        <nav class="menu-detail-breadcrumb" aria-label="Điều hướng">
+            <a asp-controller="Menus" asp-action="Index">
+                Thực đơn
+            </a>
+            <span aria-hidden="true">/</span>
+            <span>@Model.Name</span>
+        </nav>
+
+        <section class="menu-detail-hero">
+            <div class="menu-detail-image">
+                @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+                {
+                    <img src="@Model.ImageUrl"
+                         alt="@Model.Name"
+                         loading="eager"
+                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+
+                    <div class="menu-detail-image-placeholder" style="display:none;">
+                        <i class="bi bi-egg-fried" aria-hidden="true"></i>
+                        <span>TRÈS BOND</span>
+                    </div>
+                }
+                else
+                {
+                    <div class="menu-detail-image-placeholder">
+                        <i class="bi bi-egg-fried" aria-hidden="true"></i>
+                        <span>TRÈS BOND</span>
+                    </div>
+                }
+            </div>
+
+            <div class="menu-detail-info">
+                <p class="menu-detail-eyebrow">
+                    TRÈS BOND · @Model.Category
+                </p>
+
+                <h1>@Model.Name</h1>
+
+                <div class="menu-detail-divider"></div>
+
+                <p class="menu-detail-description">
+                    @Model.Description
+                </p>
+
+                <div class="menu-detail-price">
+                    <span>Giá món ăn</span>
+                    <strong>
+                        @Model.Price.ToString("N0") ₫
+                    </strong>
+                </div>
+
+                <div class="menu-detail-availability
+                    @(Model.IsAvailable ? "is-available" : "is-unavailable")">
+                    <span class="availability-dot"></span>
+
+                    @(Model.IsAvailable
+                                        ? "Đang phục vụ"
+                                        : "Tạm ngừng phục vụ")
+                </div>
+
+                <a asp-controller="Menus"
+                   asp-action="Index"
+                   class="menu-detail-back">
+                    <i class="bi bi-arrow-left"
+                       aria-hidden="true"></i>
+                    Quay lại thực đơn
+                </a>
+            </div>
+        </section>
+
+        <section class="menu-detail-extra">
+            <article class="menu-detail-card">
+                <div class="menu-detail-card-icon">
+                    <i class="bi bi-flower1"
+                       aria-hidden="true"></i>
+                </div>
+
+                <div>
+                    <h2>Nguyên liệu</h2>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.Ingredients))
+                    {
+                        <p>@Model.Ingredients</p>
+                    }
+                    else
+                    {
+                        <p class="menu-detail-muted">
+                            Thông tin nguyên liệu đang được cập nhật.
+                        </p>
+                    }
+                </div>
+            </article>
+
+            <article class="menu-detail-card">
+                <div class="menu-detail-card-icon">
+                    <i class="bi bi-exclamation-circle"
+                       aria-hidden="true"></i>
+                </div>
+
+                <div>
+                    <h2>Thông tin dị ứng</h2>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.Allergens))
+                    {
+                        <p>@Model.Allergens</p>
+                    }
+                    else
+                    {
+                        <p class="menu-detail-muted">
+                            Vui lòng liên hệ nhà hàng để xác nhận
+                            thông tin dị ứng trước khi sử dụng món ăn.
+                        </p>
+                    }
+                </div>
+            </article>
+        </section>
+
+        <footer class="menu-detail-footer">
+            <p>
+                TRÈS BOND — Trân trọng từng hương vị.
+            </p>
+        </footer>
+
+    </div>
+</main>

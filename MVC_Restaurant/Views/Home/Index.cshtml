@@ -1,0 +1,113 @@
+﻿@{
+    ViewData["Title"] = "Trang chủ";
+}
+
+<section class="home-hero">
+    <div class="container">
+        <div class="hero-content">
+            <span class="hero-eyebrow">
+                TRÈS BOND · FINE DINING EXPERIENCE
+            </span>
+
+            <h1>
+                Nghệ thuật ẩm thực,<br />
+                dấu ấn tinh hoa
+            </h1>
+
+            <p>
+                Khám phá hành trình ẩm thực được tạo nên từ những
+                nguyên liệu tuyển chọn, nghệ thuật chế biến tinh tế
+                và không gian dành riêng cho những khoảnh khắc đáng nhớ.
+            </p>
+
+            <div class="hero-actions">
+                <a asp-controller="Menus"
+                   asp-action="Index"
+                   class="btn btn-booking">
+                    Khám phá thực đơn
+                </a>
+
+                <a asp-controller="Reservations"
+                   asp-action="Create"
+                   class="btn btn-outline-theme">
+                    Đặt bàn của bạn
+                </a>
+            </div>
+        </div>
+
+        <div class="hero-note">
+            <span class="hero-note-line"></span>
+            A TABLE BEYOND ORDINARY
+        </div>
+    </div>
+</section>
+
+<section class="home-intro container">
+    <span class="section-eyebrow">THE TRÈS BOND STORY</span>
+
+    <h2>
+        Nơi hương vị kể nên câu chuyện
+    </h2>
+
+    <p>
+        Tại TRÈS BOND, mỗi món ăn là sự kết hợp hài hòa giữa
+        nguyên liệu, kỹ thuật chế biến và cảm hứng sáng tạo.
+        Chúng tôi mong muốn mang đến một trải nghiệm ẩm thực
+        tinh tế, nơi từng chi tiết đều góp phần tạo nên
+        những kỷ niệm đáng trân trọng.
+    </p>
+</section>
+
+<section class="home-features">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <article class="feature-card">
+                    <span class="feature-number">01</span>
+
+                    <h3>
+                        Hương vị tinh tuyển
+                    </h3>
+
+                    <p>
+                        Chú trọng chất lượng nguyên liệu,
+                        sự cân bằng hương vị và nghệ thuật
+                        trình bày trong từng món ăn.
+                    </p>
+                </article>
+            </div>
+
+            <div class="col-md-4">
+                <article class="feature-card">
+                    <span class="feature-number">02</span>
+
+                    <h3>
+                        Không gian thanh lịch
+                    </h3>
+
+                    <p>
+                        Không gian được định hình bởi sự
+                        tinh tế và ấm cúng, phù hợp cho
+                        những buổi gặp gỡ và dịp đặc biệt.
+                    </p>
+                </article>
+            </div>
+
+            <div class="col-md-4">
+                <article class="feature-card">
+                    <span class="feature-number">03</span>
+
+                    <h3>
+                        Trải nghiệm tận tâm
+                    </h3>
+
+                    <p>
+                        Từng chi tiết trong trải nghiệm
+                        dùng bữa được chú trọng để mỗi lần
+                        ghé thăm đều trở thành một kỷ niệm đẹp.
+                    </p>
+                </article>
+            </div>
+        </div>
+    </div>
+</section>

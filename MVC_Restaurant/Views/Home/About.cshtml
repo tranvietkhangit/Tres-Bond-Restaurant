@@ -1,0 +1,153 @@
+﻿@{
+    ViewData["Title"] = "Về chúng tôi";
+}
+
+<section class="about-hero">
+    <div class="about-hero-overlay"></div>
+
+    <div class="container about-hero-content">
+        <span class="about-eyebrow">CÂU CHUYỆN CỦA TRÈS BOND</span>
+
+        <h1>
+            Nghệ thuật ẩm thực,<br />
+            <em>chạm đến cảm xúc.</em>
+        </h1>
+
+        <p>
+            Một hành trình khám phá hương vị, nơi mỗi món ăn
+            được tạo nên bằng sự tinh tế, sáng tạo và tận tâm.
+        </p>
+
+        <a asp-controller="Menus"
+           asp-action="Index"
+           class="about-cta">
+            Khám phá thực đơn
+            <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+</section>
+
+<section class="about-story section-padding">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <div class="about-image-wrap">
+                    <img src="~/img/about/restaurant-interior.png"
+                         alt="Không gian nhà hàng TRÈS BOND"
+                         class="about-story-image" />
+                    <div class="about-image-caption">
+                        <span>TRÈS BOND</span>
+                        <small>Fine Dining · Đà Lạt</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <span class="about-eyebrow">CÂU CHUYỆN CỦA CHÚNG TÔI</span>
+
+                <h2 class="about-section-title">
+                    Không chỉ là một bữa ăn,
+                    <em>mà là một trải nghiệm.</em>
+                </h2>
+
+                <p>
+                    Tại TRÈS BOND, chúng tôi tin rằng ẩm thực không đơn thuần
+                    là sự kết hợp của những nguyên liệu. Đó còn là câu chuyện
+                    về hương vị, cảm xúc và những khoảnh khắc được sẻ chia.
+                </p>
+
+                <p>
+                    Mỗi chi tiết, từ cách lựa chọn nguyên liệu đến cách trình
+                    bày món ăn và phục vụ tại bàn, đều hướng đến một trải nghiệm
+                    chỉn chu, ấm áp và đáng nhớ.
+                </p>
+
+                <div class="about-signature">
+                    <span class="about-signature-line"></span>
+                    <span>Trân trọng từng khoảnh khắc</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="about-values section-padding">
+    <div class="container">
+        <div class="about-section-heading text-center">
+            <span class="about-eyebrow">ĐIỀU CHÚNG TÔI THEO ĐUỔI</span>
+            <h2 class="about-section-title">
+                Giá trị tạo nên <em>TRÈS BOND</em>
+            </h2>
+        </div>
+
+        <div class="row g-4 mt-3">
+            <div class="col-md-4">
+                <article class="about-value-card">
+                    <div class="about-value-icon">
+                        <i class="bi bi-flower1"></i>
+                    </div>
+                    <h3>Tinh tế</h3>
+                    <p>
+                        Chú trọng từng chi tiết để tạo nên sự hài hòa
+                        trong hương vị, không gian và cách phục vụ.
+                    </p>
+                </article>
+            </div>
+
+            <div class="col-md-4">
+                <article class="about-value-card">
+                    <div class="about-value-icon">
+                        <i class="bi bi-stars"></i>
+                    </div>
+                    <h3>Sáng tạo</h3>
+                    <p>
+                        Khám phá những cách kết hợp mới để mang đến
+                        trải nghiệm ẩm thực giàu cảm hứng.
+                    </p>
+                </article>
+            </div>
+
+            <div class="col-md-4">
+                <article class="about-value-card">
+                    <div class="about-value-icon">
+                        <i class="bi bi-heart"></i>
+                    </div>
+                    <h3>Tận tâm</h3>
+                    <p>
+                        Đặt sự chu đáo và cảm nhận của thực khách
+                        làm trọng tâm trong từng trải nghiệm.
+                    </p>
+                </article>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="about-experience">
+    <div class="container">
+        <div class="about-experience-content">
+            <span class="about-eyebrow">HẸN GẶP BẠN TẠI TRÈS BOND</span>
+
+            <h2>
+                Hãy để chúng tôi<br />
+                <em>chăm chút buổi tối của bạn.</em>
+            </h2>
+
+            <p>
+                Một chiếc bàn được chuẩn bị chu đáo,
+                một thực đơn đáng khám phá và những khoảnh khắc đáng nhớ.
+            </p>
+
+            <a asp-controller="Reservations"
+               asp-action="Create"
+               class="about-cta">
+                Đặt bàn ngay
+                <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/about.css" asp-append-version="true" />
+}
