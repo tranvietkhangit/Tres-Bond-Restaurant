@@ -217,6 +217,22 @@ namespace API_Restaurant.Controllers
 
             try
             {
+                var closure = await _context.RestaurantClosures
+    .AsNoTracking()
+    .FirstOrDefaultAsync(c =>
+        c.ClosureDate == request.ReservationDate);
+
+                if (closure != null)
+                {
+                    await transaction.RollbackAsync();
+
+                    return Conflict(new
+                    {
+                        message = "Nhà hàng nghỉ vào ngày đã chọn, không thể đặt bàn",
+                        date = request.ReservationDate.ToString("yyyy-MM-dd"),
+                        reason = closure.Reason
+                    });
+                }
                 var startOfDay = request.ReservationDate
                     .ToDateTime(TimeOnly.MinValue);
 
@@ -320,7 +336,26 @@ namespace API_Restaurant.Controllers
                         message = "Không tìm thấy lượt đặt bàn"
                     });
                 }
+                var reservationDate = DateOnly.FromDateTime(
+    reservation.ReservationDateTime);
 
+                var closure = await _context.RestaurantClosures
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(c =>
+                        c.ClosureDate == reservationDate);
+
+                if (closure != null)
+                {
+                    await transaction.RollbackAsync();
+
+                    return Conflict(new
+                    {
+                        message = "Nhà hàng nghỉ vào ngày của lượt đặt này, không thể check-in",
+                        reservationId = reservation.Id,
+                        date = reservationDate.ToString("yyyy-MM-dd"),
+                        reason = closure.Reason
+                    });
+                }
                 if (reservation.Status != "Confirmed")
                 {
                     await transaction.RollbackAsync();
@@ -490,7 +525,26 @@ namespace API_Restaurant.Controllers
                         message = "Chỉ có thể xác nhận lượt đặt bàn đang chờ xử lý"
                     });
                 }
+                var reservationDate = DateOnly.FromDateTime(
+    reservation.ReservationDateTime);
 
+                var closure = await _context.RestaurantClosures
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(c =>
+                        c.ClosureDate == reservationDate);
+
+                if (closure != null)
+                {
+                    await transaction.RollbackAsync();
+
+                    return Conflict(new
+                    {
+                        message = "Nhà hàng nghỉ vào ngày của lượt đặt này, không thể xác nhận",
+                        reservationId = reservation.Id,
+                        date = reservationDate.ToString("yyyy-MM-dd"),
+                        reason = closure.Reason
+                    });
+                }
                 var slot = await _context.DinnerSlots
                     .FirstOrDefaultAsync(s =>
                         s.Id == reservation.DinnerSlotId && s.IsActive);

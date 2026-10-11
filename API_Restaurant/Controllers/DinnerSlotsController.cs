@@ -1,4 +1,5 @@
-﻿using API_Restaurant.Data;
+﻿
+using API_Restaurant.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -41,8 +42,6 @@ namespace API_Restaurant.Controllers
                 data = slots
             });
         }
-
-        // GET: api/DinnerSlots/availability?date=2026-10-12
         [HttpGet("availability")]
         public async Task<IActionResult> GetAvailability(
             [FromQuery] DateOnly? date)
@@ -51,13 +50,14 @@ namespace API_Restaurant.Controllers
             {
                 return BadRequest(new
                 {
-                    message = "Vui lòng cung cấp ngày đặt bàn theo định dạng yyyy-MM-dd"
+                    message =
+                        "Vui lòng cung cấp ngày đặt bàn theo định dạng yyyy-MM-dd"
                 });
             }
 
             var selectedDate = date.Value;
-            var today = DateOnly.FromDateTime(DateTime.Now);
-
+            var now = DateTime.Now;
+            var today = DateOnly.FromDateTime(now);
             if (selectedDate < today)
             {
                 return BadRequest(new
@@ -65,10 +65,32 @@ namespace API_Restaurant.Controllers
                     message = "Ngày đặt bàn không được ở trong quá khứ"
                 });
             }
+            var closure = await _context.RestaurantClosures
+                .AsNoTracking()
+                .Where(c => c.ClosureDate == selectedDate)
+                .Select(c => new
+                {
+                    c.ClosureDate,
+                    c.Reason
+                })
+                .FirstOrDefaultAsync();
 
-            var startDate = selectedDate.ToDateTime(TimeOnly.MinValue);
-            var endDate = startDate.AddDays(1);
+            if (closure != null)
+            {
+                return Ok(new
+                {
+                    date = selectedDate.ToString("yyyy-MM-dd"),
+                    isClosed = true,
+                    message =
+                        "Nhà hàng nghỉ vào ngày này, không nhận đặt bàn",
+                    reason = closure.Reason,
+                    data = Array.Empty<object>()
+                });
+            }
+            var startOfDay = selectedDate
+                .ToDateTime(TimeOnly.MinValue);
 
+            var endOfDay = startOfDay.AddDays(1);
             var slots = await _context.DinnerSlots
                 .AsNoTracking()
                 .Where(s => s.IsActive)
@@ -84,25 +106,29 @@ namespace API_Restaurant.Controllers
                     ReservedGuests = _context.Reservations
                         .Where(r =>
                             r.DinnerSlotId == s.Id &&
-                            r.ReservationDateTime >= startDate &&
-                            r.ReservationDateTime < endDate &&
+                            r.ReservationDateTime >= startOfDay &&
+                            r.ReservationDateTime < endOfDay &&
                             (r.Status == "Pending" ||
-                             r.Status == "Confirmed"))
+                             r.Status == "Confirmed" ||
+                             r.Status == "CheckedIn"))
                         .Sum(r => (int?)r.GuestCount) ?? 0
                 })
                 .ToListAsync();
-
-            var now = DateTime.Now;
             var isToday = selectedDate == today;
+            var currentTime = now.TimeOfDay;
 
             var result = slots.Select(s =>
             {
                 var isPastSlot = isToday &&
-                    s.EndTime <= now.TimeOfDay;
+                    s.StartTime <= currentTime;
 
                 var remainingCapacity = Math.Max(
                     0,
                     s.Capacity - s.ReservedGuests);
+
+                var isAvailable =
+                    !isPastSlot &&
+                    remainingCapacity > 0;
 
                 return new
                 {
@@ -114,15 +140,13 @@ namespace API_Restaurant.Controllers
                     s.ReservedGuests,
                     RemainingCapacity = remainingCapacity,
                     IsPastSlot = isPastSlot,
-                    IsAvailable =
-                        !isPastSlot &&
-                        s.ReservedGuests < s.Capacity
+                    IsAvailable = isAvailable
                 };
-            });
-
+            }).ToList();
             return Ok(new
             {
                 date = selectedDate.ToString("yyyy-MM-dd"),
+                isClosed = false,
                 message = "Kiểm tra sức chứa thành công",
                 data = result
             });

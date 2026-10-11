@@ -1,4 +1,5 @@
-﻿using API_Restaurant.Data;
+﻿
+using API_Restaurant.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -7,6 +8,7 @@ namespace API_Restaurant.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize(Roles = "Admin,Receptionist")]
     public class DiningSessionsController : ControllerBase
     {
         private readonly RestaurantDbContext _context;
@@ -19,14 +21,10 @@ namespace API_Restaurant.Controllers
 
         // GET: api/DiningSessions/GetAllDiningSessions
         [HttpGet("GetAllDiningSessions")]
-        [Authorize(Roles = "Admin,Receptionist")]
         public async Task<IActionResult> GetAllDiningSessions()
         {
             var sessions = await _context.DiningSessions
                 .AsNoTracking()
-                .Include(s => s.User)
-                .Include(s => s.RestaurantTable)
-                .Include(s => s.Reservation)
                 .OrderByDescending(s => s.StartedAt)
                 .Select(s => new
                 {
@@ -50,17 +48,27 @@ namespace API_Restaurant.Controllers
                 })
                 .ToListAsync();
 
-            return Ok(sessions);
+            return Ok(new
+            {
+                message = "Lấy danh sách phiên dùng bữa thành công",
+                data = sessions
+            });
         }
+
         // GET: api/DiningSessions/GetDiningSessionById/1
-        [HttpGet("GetDiningSessionById/{id}")]
-        [Authorize(Roles = "Admin,Receptionist")]
+        [HttpGet("GetDiningSessionById/{id:int}")]
         public async Task<IActionResult> GetDiningSessionById(int id)
         {
+            if (id <= 0)
+            {
+                return BadRequest(new
+                {
+                    message = "ID phiên dùng bữa không hợp lệ"
+                });
+            }
+
             var session = await _context.DiningSessions
                 .AsNoTracking()
-                .Include(s => s.User)
-                .Include(s => s.RestaurantTable)
                 .Where(s => s.Id == id)
                 .Select(s => new
                 {
