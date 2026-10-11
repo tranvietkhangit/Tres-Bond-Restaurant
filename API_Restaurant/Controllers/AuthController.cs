@@ -28,9 +28,17 @@ namespace API_Restaurant.Controllers
         public async Task<IActionResult> Register(
             RegisterRequest request)
         {
-            // Kiểm tra email đã tồn tại
-            var existingUser = await _userManager
-                .FindByEmailAsync(request.Email);
+            if (string.IsNullOrWhiteSpace(request.Email))
+            {
+                return BadRequest(new
+                {
+                    message = "Vui lòng nhập email"
+                });
+            }
+
+            var email = request.Email.Trim();
+
+            var existingUser = await _userManager.FindByEmailAsync(email);
 
             if (existingUser != null)
             {
@@ -40,11 +48,10 @@ namespace API_Restaurant.Controllers
                 });
             }
 
-            // Tạo tài khoản mới
             var user = new ApplicationUser
             {
-                UserName = request.Email.Trim(),
-                Email = request.Email.Trim(),
+                UserName = email,
+                Email = email,
                 FullName = request.FullName.Trim(),
                 EmailConfirmed = false
             };
@@ -99,16 +106,38 @@ namespace API_Restaurant.Controllers
                 });
             }
 
-            var isPasswordValid =
-                await _userManager.CheckPasswordAsync(user, request.Password);
-
-            if (!isPasswordValid)
+            if (await _userManager.IsLockedOutAsync(user))
             {
+                return StatusCode(423, new
+                {
+                    message = "Tài khoản đang bị khóa tạm thời. Vui lòng thử lại sau."
+                });
+            }
+
+            var passwordValid = await _userManager.CheckPasswordAsync(
+                user, request.Password);
+
+            if (!passwordValid)
+            {
+                await _userManager.AccessFailedAsync(user);
+
+                if (await _userManager.IsLockedOutAsync(user))
+                {
+                    return StatusCode(423, new
+                    {
+                        message = "Bạn đã nhập sai mật khẩu quá số lần cho phép. " +
+                                  "Tài khoản bị khóa trong 5 phút."
+                    });
+                }
+
                 return Unauthorized(new
                 {
                     message = "Email hoặc mật khẩu không chính xác"
                 });
             }
+
+            // Đăng nhập thành công: xóa số lần đăng nhập thất bại
+            await _userManager.ResetAccessFailedCountAsync(user);
 
             var roles = await _userManager.GetRolesAsync(user);
 

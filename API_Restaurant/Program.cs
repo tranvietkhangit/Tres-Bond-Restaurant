@@ -46,18 +46,23 @@ builder.Services.AddAuthentication(options =>
             };
     });
 builder.Services.AddIdentityCore<ApplicationUser>(options =>
-    {
-        options.User.RequireUniqueEmail = true;
+{
+    options.User.RequireUniqueEmail = true;
 
-        options.Password.RequiredLength = 8;
-        options.Password.RequireDigit = true;
-        options.Password.RequireUppercase = true;
-        options.Password.RequireLowercase = true;
-        options.Password.RequireNonAlphanumeric = true;
-    })
-    .AddRoles<IdentityRole>()
-    .AddEntityFrameworkStores<RestaurantDbContext>()
-    .AddDefaultTokenProviders();
+    options.Password.RequiredLength = 8;
+    options.Password.RequireDigit = true;
+    options.Password.RequireUppercase = true;
+    options.Password.RequireLowercase = true;
+    options.Password.RequireNonAlphanumeric = true;
+
+    // Khóa tài khoản khi đăng nhập sai
+    options.Lockout.AllowedForNewUsers = true;
+    options.Lockout.MaxFailedAccessAttempts = 5;
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+})
+.AddRoles<IdentityRole>()
+.AddEntityFrameworkStores<RestaurantDbContext>()
+.AddDefaultTokenProviders();
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
