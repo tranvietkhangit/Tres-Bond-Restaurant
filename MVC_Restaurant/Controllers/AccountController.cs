@@ -403,6 +403,7 @@ namespace MVC_Restaurant.Controllers
         {
             await HttpContext.SignOutAsync(
                 CookieAuthenticationDefaults.AuthenticationScheme);
+            TempData.Remove("AccountSuccess");
 
             return RedirectToAction("Index", "Home");
         }

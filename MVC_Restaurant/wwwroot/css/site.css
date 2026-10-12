@@ -2249,3 +2249,168 @@ html[data-theme="dark"] .auth-primary-button {
         color: var(--accent-hover);
         text-decoration: underline;
     }
+/* =========================================
+   TRÈS BOND - AUTH PAGES DARK MODE
+   ForgotPassword / ResetPassword /
+   VerifyResetPasswordOtp
+========================================= */
+
+/* Nền và thẻ nội dung */
+.otp-page,
+.container:has(.otp-card) {
+    color: var(--text-main);
+}
+
+    .otp-card,
+    .otp-page .card {
+        color: var(--text-main);
+        background-color: var(--surface);
+        border: 1px solid var(--border-color) !important;
+        box-shadow: var(--shadow) !important;
+    }
+
+        /* Tiêu đề */
+        .otp-card h2,
+        .otp-page h2 {
+            color: var(--text-main);
+        }
+
+        /* Nội dung phụ */
+        .otp-card .text-muted,
+        .otp-page .text-muted {
+            color: var(--text-muted) !important;
+        }
+
+        /* Nhãn input */
+        .otp-card .form-label,
+        .otp-page .form-label {
+            color: var(--text-main);
+        }
+
+        /* Ô nhập liệu */
+        .otp-card .form-control,
+        .otp-page .form-control {
+            color: var(--text-main);
+            background-color: var(--surface);
+            border-color: var(--border-color);
+        }
+
+            .otp-card .form-control::placeholder,
+            .otp-page .form-control::placeholder {
+                color: var(--text-muted);
+                opacity: 0.8;
+            }
+
+            .otp-card .form-control:focus,
+            .otp-page .form-control:focus {
+                color: var(--text-main);
+                background-color: var(--surface);
+                border-color: var(--accent);
+                box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--accent) 20%, transparent);
+            }
+
+        /* Đường phân cách */
+        .otp-card hr,
+        .otp-page hr {
+            border-color: var(--border-color);
+            opacity: 1;
+        }
+
+/* Nút chính */
+.otp-primary-btn {
+    color: var(--accent-contrast) !important;
+    background-color: var(--accent) !important;
+    border-color: var(--accent) !important;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+    .otp-primary-btn:hover,
+    .otp-primary-btn:focus-visible {
+        color: var(--accent-contrast) !important;
+        background-color: var(--accent-hover) !important;
+        border-color: var(--accent-hover) !important;
+    }
+
+/* Nút phụ */
+.otp-outline-btn {
+    color: var(--accent) !important;
+    background-color: transparent !important;
+    border-color: var(--accent) !important;
+    font-weight: 600;
+}
+
+    .otp-outline-btn:hover,
+    .otp-outline-btn:focus-visible {
+        color: var(--accent-contrast) !important;
+        background-color: var(--accent) !important;
+        border-color: var(--accent) !important;
+    }
+
+/* Liên kết */
+.otp-card a:not(.btn),
+.otp-page a:not(.btn) {
+    color: var(--accent);
+    transition: color 0.2s ease;
+}
+
+    .otp-card a:not(.btn):hover,
+    .otp-page a:not(.btn):hover {
+        color: var(--accent-hover);
+    }
+
+/* Email hiển thị trên trang OTP */
+.otp-email,
+.otp-card .fw-semibold {
+    color: var(--text-main);
+    overflow-wrap: anywhere;
+}
+
+/* Cảnh báo giữ nguyên màu trạng thái */
+.otp-card .alert-success,
+.otp-card .alert-danger,
+.otp-card .alert-warning {
+    color: inherit;
+}
+
+/* Chế độ tối: đảm bảo thẻ không bị Bootstrap ghi đè */
+html[data-theme="dark"] .otp-card,
+html[data-theme="dark"] .otp-page .card {
+    background-color: var(--surface) !important;
+    color: var(--text-main) !important;
+    border-color: var(--border-color) !important;
+}
+
+    html[data-theme="dark"] .otp-card .form-control,
+    html[data-theme="dark"] .otp-page .form-control {
+        background-color: var(--surface-soft);
+        color: var(--text-main);
+        border-color: var(--border-color);
+    }
+
+        html[data-theme="dark"] .otp-card .form-control:focus,
+        html[data-theme="dark"] .otp-page .form-control:focus {
+            background-color: var(--surface-soft);
+            color: var(--text-main);
+        }
+    /* OTP success alert - Dark mode */
+    html[data-theme="dark"] .otp-card .alert-success,
+    html[data-theme="dark"] .otp-page .alert-success {
+        color: #d8e8d1 !important;
+        background-color: #263629 !important;
+        border-color: #496448 !important;
+    }
+
+        /* Icon hoặc liên kết bên trong thông báo */
+        html[data-theme="dark"] .otp-card .alert-success a,
+        html[data-theme="dark"] .otp-page .alert-success a {
+            color: #d5e8b9 !important;
+        }
+
+/* Giữ giao diện sáng mặc định */
+html[data-theme="light"] .otp-card .alert-success,
+html[data-theme="light"] .otp-page .alert-success {
+    color: #245b32;
+    background-color: #d1e7dd;
+    border-color: #a3cfbb;
+}
