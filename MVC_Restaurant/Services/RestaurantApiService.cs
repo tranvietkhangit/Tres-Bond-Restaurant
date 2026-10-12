@@ -76,5 +76,109 @@ namespace MVC_Restaurant.Services
                 request,
                 cancellationToken);
         }
+        public async Task<HttpResponseMessage> VerifyEmailOtpAsync(
+    string email,
+    string otp,
+    CancellationToken cancellationToken = default)
+        {
+            var request = new
+            {
+                Email = email.Trim(),
+                Otp = otp.Trim()
+            };
+
+            return await _httpClient.PostAsJsonAsync(
+                "api/Auth/VerifyEmailOtp",
+                request,
+                cancellationToken);
+        }
+
+        // Gửi lại OTP xác minh email
+        public async Task<HttpResponseMessage> ResendEmailOtpAsync(
+            string email,
+            CancellationToken cancellationToken = default)
+        {
+            var request = new
+            {
+                Email = email.Trim()
+            };
+
+            return await _httpClient.PostAsJsonAsync(
+                "api/Auth/ResendEmailOtp",
+                request,
+                cancellationToken);
+        }
+
+        // Yêu cầu OTP đặt lại mật khẩu
+        public async Task<HttpResponseMessage> ForgotPasswordAsync(
+            string email,
+            CancellationToken cancellationToken = default)
+        {
+            var request = new
+            {
+                Email = email.Trim()
+            };
+
+            return await _httpClient.PostAsJsonAsync(
+                "api/Auth/ForgotPassword",
+                request,
+                cancellationToken);
+        }
+
+        // Xác minh OTP đặt lại mật khẩu
+        public async Task<HttpResponseMessage> VerifyResetPasswordOtpAsync(
+            string email,
+            string otp,
+            CancellationToken cancellationToken = default)
+        {
+            var request = new
+            {
+                Email = email.Trim(),
+                Otp = otp.Trim()
+            };
+
+            return await _httpClient.PostAsJsonAsync(
+                "api/Auth/VerifyResetPasswordOtp",
+                request,
+                cancellationToken);
+        }
+
+        // Gửi lại OTP đặt lại mật khẩu
+        public async Task<HttpResponseMessage> ResendResetPasswordOtpAsync(
+            string email,
+            CancellationToken cancellationToken = default)
+        {
+            var request = new
+            {
+                Email = email.Trim()
+            };
+
+            return await _httpClient.PostAsJsonAsync(
+                "api/Auth/ResendResetPasswordOtp",
+                request,
+                cancellationToken);
+        }
+
+        // Đặt lại mật khẩu
+        public async Task<HttpResponseMessage> ResetPasswordAsync(
+            string email,
+            string resetToken,
+            string newPassword,
+            string confirmPassword,
+            CancellationToken cancellationToken = default)
+        {
+            var request = new
+            {
+                Email = email.Trim(),
+                ResetToken = resetToken,
+                NewPassword = newPassword,
+                ConfirmPassword = confirmPassword
+            };
+
+            return await _httpClient.PostAsJsonAsync(
+                "api/Auth/ResetPassword",
+                request,
+                cancellationToken);
+        }
     }
 }

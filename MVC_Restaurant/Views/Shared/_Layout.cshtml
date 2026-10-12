@@ -363,6 +363,32 @@
     </button>
     <script src="~/js/back-to-top.js"
             asp-append-version="true"></script>
+    <script>
+        function initOtpResendTimer(seconds) {
+            const button = document.querySelector("[data-resend-button]");
+            const timer = document.querySelector("[data-resend-timer]");
+
+            if (!button || !timer) return;
+
+            let remaining = seconds;
+            button.disabled = true;
+
+            function updateTimer() {
+                if (remaining > 0) {
+                    button.disabled = true;
+                    timer.textContent =
+                        `Bạn có thể gửi lại mã sau ${remaining} giây.`;
+                    remaining--;
+                    window.setTimeout(updateTimer, 1000);
+                } else {
+                    button.disabled = false;
+                    timer.textContent = "Bạn có thể yêu cầu gửi lại mã OTP.";
+                }
+            }
+
+            updateTimer();
+        }
+    </script>
 </body>
 
 </html>

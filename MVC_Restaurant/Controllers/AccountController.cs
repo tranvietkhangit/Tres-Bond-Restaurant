@@ -53,12 +53,37 @@ namespace MVC_Restaurant.Controllers
                 if (!response.IsSuccessStatusCode)
                 {
                     var message = ReadMessage(responseText);
+                    var isEmailNotConfirmed =
+                        !string.IsNullOrWhiteSpace(message)
+                        && (
+                            message.Contains("email chưa xác minh",
+                                StringComparison.OrdinalIgnoreCase)
+                            || message.Contains("email chưa được xác minh",
+                                StringComparison.OrdinalIgnoreCase)
+                            || message.Contains("chưa xác thực email",
+                                StringComparison.OrdinalIgnoreCase)
+                            || message.Contains("email not confirmed",
+                                StringComparison.OrdinalIgnoreCase)
+                            || message.Contains("email is not confirmed",
+                                StringComparison.OrdinalIgnoreCase)
+                        );
 
-                    ModelState.AddModelError(
-                        string.Empty,
-                        string.IsNullOrWhiteSpace(message)
-                            ? "Đăng nhập không thành công. Vui lòng thử lại."
-                            : message);
+                    if (isEmailNotConfirmed)
+                    {
+                        TempData["EmailNotConfirmed"] =
+                            "Email của bạn chưa được xác minh. " +
+                            "Hãy nhập mã OTP để hoàn tất xác minh.";
+
+                        TempData["UnverifiedEmail"] = model.Email.Trim();
+                    }
+                    else
+                    {
+                        ModelState.AddModelError(
+                            string.Empty,
+                            string.IsNullOrWhiteSpace(message)
+                                ? "Đăng nhập không thành công. Vui lòng thử lại."
+                                : message);
+                    }
 
                     return View(model);
                 }
@@ -202,11 +227,12 @@ namespace MVC_Restaurant.Controllers
                     AddRegistrationErrors(responseText);
                     return View(model);
                 }
-
-                TempData["RegisterSuccess"] =
-                    "Tài khoản đã được tạo. Bạn có thể đăng nhập ngay.";
-
-                return RedirectToAction(nameof(Login));
+                return RedirectToAction(
+     nameof(VerifyEmailOtp),
+     new
+     {
+         email = model.Email.Trim()
+     });
             }
             catch (HttpRequestException)
             {
@@ -423,6 +449,312 @@ namespace MVC_Restaurant.Controllers
             }
 
             return null;
+        }
+        [AllowAnonymous]
+        [HttpGet]
+        public IActionResult VerifyEmailOtp(string? email)
+        {
+            if (string.IsNullOrWhiteSpace(email))
+                return RedirectToAction(nameof(Login));
+
+            return View(new VerifyOtpViewModel
+            {
+                Email = email.Trim(),
+                Purpose = "VerifyEmail",
+                OtpExpiresInSeconds = 300,
+                ResendAfterSeconds = 60
+            });
+        }
+
+        [AllowAnonymous]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> VerifyEmailOtp(
+            VerifyOtpViewModel model,
+            CancellationToken cancellationToken)
+        {
+            model.Purpose = "VerifyEmail";
+
+            if (!ModelState.IsValid)
+                return View(model);
+
+            try
+            {
+                using var response = await _apiService.VerifyEmailOtpAsync(
+                    model.Email,
+                    model.Otp,
+                    cancellationToken);
+
+                var responseText = await response.Content.ReadAsStringAsync(
+                    cancellationToken);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    ModelState.AddModelError(
+                        string.Empty,
+                        ReadMessage(responseText)
+                        ?? "Xác minh OTP không thành công.");
+
+                    return View(model);
+                }
+
+                TempData["AccountSuccess"] =
+                    ReadMessage(responseText)
+                    ?? "Xác minh email thành công. Bạn có thể đăng nhập.";
+
+                return RedirectToAction(nameof(Login));
+            }
+            catch (HttpRequestException)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    "Không thể kết nối đến máy chủ. Vui lòng thử lại.");
+
+                return View(model);
+            }
+            catch (OperationCanceledException)
+                when (!cancellationToken.IsCancellationRequested)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    "Máy chủ phản hồi quá lâu. Vui lòng thử lại.");
+
+                return View(model);
+            }
+        }
+        [AllowAnonymous]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResendEmailOtp(
+    string email,
+    CancellationToken cancellationToken)
+        {
+            if (string.IsNullOrWhiteSpace(email))
+            {
+                TempData["OtpError"] = "Vui lòng nhập email.";
+                return RedirectToAction(nameof(Register));
+            }
+
+            try
+            {
+                using var response = await _apiService.ResendEmailOtpAsync(
+                    email, cancellationToken);
+
+                var body = await response.Content.ReadAsStringAsync(cancellationToken);
+
+                TempData[response.IsSuccessStatusCode ? "OtpSuccess" : "OtpError"] =
+                    ReadMessage(body) ??
+                    (response.IsSuccessStatusCode
+                        ? "Mã OTP mới đã được gửi."
+                        : "Không thể gửi lại OTP.");
+
+                return RedirectToAction(nameof(VerifyEmailOtp), new { email });
+            }
+            catch (HttpRequestException)
+            {
+                TempData["OtpError"] = "Không thể kết nối đến máy chủ.";
+                return RedirectToAction(nameof(VerifyEmailOtp), new { email });
+            }
+        }
+        [AllowAnonymous]
+        [HttpGet]
+        public IActionResult ForgotPassword()
+        {
+            return View(new ForgotPasswordViewModel());
+        }
+
+        [AllowAnonymous]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ForgotPassword(
+            ForgotPasswordViewModel model,
+            CancellationToken cancellationToken)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            try
+            {
+                using var response = await _apiService.ForgotPasswordAsync(
+                    model.Email, cancellationToken);
+
+                var body = await response.Content.ReadAsStringAsync(cancellationToken);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    ModelState.AddModelError(
+                        string.Empty,
+                        ReadMessage(body) ?? "Không thể gửi OTP đặt lại mật khẩu.");
+
+                    return View(model);
+                }
+
+                TempData["OtpSuccess"] =
+                    ReadMessage(body) ?? "Mã OTP đã được gửi đến email.";
+
+                return RedirectToAction(
+                    nameof(VerifyResetPasswordOtp),
+                    new { email = model.Email.Trim() });
+            }
+            catch (HttpRequestException)
+            {
+                ModelState.AddModelError(
+                    string.Empty, "Không thể kết nối đến máy chủ. Vui lòng thử lại.");
+
+                return View(model);
+            }
+        }
+        [AllowAnonymous]
+        [HttpGet]
+        public IActionResult VerifyResetPasswordOtp(string email)
+        {
+            if (string.IsNullOrWhiteSpace(email))
+                return RedirectToAction(nameof(ForgotPassword));
+
+            return View(new VerifyOtpViewModel
+            {
+                Email = email.Trim(),
+                OtpExpiresInSeconds = 300,
+                ResendAfterSeconds = 60
+            });
+        }
+
+        [AllowAnonymous]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> VerifyResetPasswordOtp(
+            VerifyOtpViewModel model,
+            CancellationToken cancellationToken)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            try
+            {
+                using var response = await _apiService.VerifyResetPasswordOtpAsync(
+                    model.Email, model.Otp, cancellationToken);
+
+                var body = await response.Content.ReadAsStringAsync(cancellationToken);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    ModelState.AddModelError(
+                        string.Empty,
+                        ReadMessage(body) ?? "Mã OTP không hợp lệ hoặc đã hết hạn.");
+
+                    return View(model);
+                }
+
+                using var json = JsonDocument.Parse(body);
+
+                if (!json.RootElement.TryGetProperty("resetToken", out var tokenElement)
+                    || string.IsNullOrWhiteSpace(tokenElement.GetString()))
+                {
+                    ModelState.AddModelError(
+                        string.Empty, "Máy chủ không trả về token đặt lại mật khẩu.");
+
+                    return View(model);
+                }
+
+                var resetToken = tokenElement.GetString()!;
+
+                return View("ResetPassword", new ResetPasswordViewModel
+                {
+                    Email = model.Email.Trim(),
+                    ResetToken = resetToken
+                });
+            }
+            catch (HttpRequestException)
+            {
+                ModelState.AddModelError(
+                    string.Empty, "Không thể kết nối đến máy chủ. Vui lòng thử lại.");
+
+                return View(model);
+            }
+            catch (JsonException)
+            {
+                ModelState.AddModelError(
+                    string.Empty, "Phản hồi từ máy chủ không hợp lệ.");
+
+                return View(model);
+            }
+        }
+        [AllowAnonymous]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResendResetPasswordOtp(
+    string email,
+    CancellationToken cancellationToken)
+        {
+            if (string.IsNullOrWhiteSpace(email))
+            {
+                TempData["OtpError"] = "Vui lòng nhập email.";
+                return RedirectToAction(nameof(ForgotPassword));
+            }
+
+            try
+            {
+                using var response = await _apiService.ResendResetPasswordOtpAsync(
+                    email, cancellationToken);
+
+                var body = await response.Content.ReadAsStringAsync(cancellationToken);
+
+                TempData[response.IsSuccessStatusCode ? "OtpSuccess" : "OtpError"] =
+                    ReadMessage(body) ??
+                    (response.IsSuccessStatusCode
+                        ? "Mã OTP mới đã được gửi."
+                        : "Không thể gửi lại OTP.");
+
+                return RedirectToAction(nameof(VerifyResetPasswordOtp), new { email });
+            }
+            catch (HttpRequestException)
+            {
+                TempData["OtpError"] = "Không thể kết nối đến máy chủ.";
+                return RedirectToAction(nameof(VerifyResetPasswordOtp), new { email });
+            }
+        }
+        [AllowAnonymous]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResetPassword(
+    ResetPasswordViewModel model,
+    CancellationToken cancellationToken)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            try
+            {
+                using var response = await _apiService.ResetPasswordAsync(
+    model.Email,
+    model.ResetToken,
+    model.NewPassword,
+    model.ConfirmPassword,
+    cancellationToken);
+
+                var body = await response.Content.ReadAsStringAsync(cancellationToken);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    ModelState.AddModelError(
+                        string.Empty,
+                        ReadMessage(body) ?? "Không thể đặt lại mật khẩu.");
+
+                    return View(model);
+                }
+
+                TempData["AccountSuccess"] =
+                    ReadMessage(body) ?? "Đặt lại mật khẩu thành công. Hãy đăng nhập.";
+
+                return RedirectToAction(nameof(Login));
+            }
+            catch (HttpRequestException)
+            {
+                ModelState.AddModelError(
+                    string.Empty, "Không thể kết nối đến máy chủ. Vui lòng thử lại.");
+
+                return View(model);
+            }
         }
     }
 }

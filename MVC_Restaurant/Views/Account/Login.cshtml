@@ -50,6 +50,14 @@
                 <p>Đăng nhập vào tài khoản của bạn.</p>
             </div>
 
+            @if (TempData["AccountSuccess"] is string accountSuccessMessage)
+            {
+                <div class="alert alert-success rounded-3 mb-4" role="alert">
+                    <i class="bi bi-check-circle me-2"></i>
+                    @accountSuccessMessage
+                </div>
+            }
+
             @if (TempData["RegisterSuccess"] is string successMessage)
             {
                 <div class="modal fade"
@@ -61,7 +69,6 @@
                     <div class="modal-dialog modal-dialog-centered">
                         <div class="modal-content contact-success-modal">
                             <div class="modal-body text-center p-4 p-md-5">
-
                                 <div class="contact-success-icon">
                                     <i class="bi bi-check-lg"></i>
                                 </div>
@@ -79,7 +86,6 @@
                                         data-bs-dismiss="modal">
                                     Đóng
                                 </button>
-
                             </div>
                         </div>
                     </div>
@@ -89,7 +95,19 @@
             <form asp-controller="Account" asp-action="Login" method="post">
                 @Html.AntiForgeryToken()
                 <input asp-for="ReturnUrl" type="hidden" />
+                @if (TempData["EmailNotConfirmed"] is string emailMessage)
+                {
+                    <div class="alert alert-warning">
+                        <p class="mb-3">@emailMessage</p>
 
+                        <a asp-controller="Account"
+                           asp-action="VerifyEmailOtp"
+                           asp-route-email="@TempData["UnverifiedEmail"]"
+                           class="btn otp-primary-btn w-100">
+                            Xác minh email ngay
+                        </a>
+                    </div>
+                }
                 <div asp-validation-summary="ModelOnly"
                      class="auth-validation-summary"
                      role="alert"></div>
@@ -129,7 +147,13 @@
                     <span asp-validation-for="Password"
                           class="text-danger small"></span>
                 </div>
-
+                <div class="text-end mb-4">
+                    <a asp-controller="Account"
+                       asp-action="ForgotPassword"
+                       class="auth-forgot-password">
+                        Quên mật khẩu?
+                    </a>
+                </div>
                 <button type="submit" class="auth-primary-button">
                     Đăng nhập
                     <i class="bi bi-arrow-right"></i>

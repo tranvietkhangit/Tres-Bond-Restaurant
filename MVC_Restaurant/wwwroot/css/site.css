@@ -23,6 +23,13 @@ html[data-theme="light"] {
     --logo-offset: -10px;
     --font-body: "Be Vietnam Pro", sans-serif;
     --font-heading: "Playfair Display", "Be Vietnam Pro", serif;
+    --link-color: #536747;
+    --link-hover-color: #405238;
+    --auth-bg: #fbfaf7;
+    --auth-ink: #27372f;
+    --auth-muted: #7b827c;
+    --auth-input-bg: #ffffff;
+    --auth-input-border: #dedfd8;
 }
 
 html[data-theme="dark"] {
@@ -41,6 +48,13 @@ html[data-theme="dark"] {
     --header-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
     --footer-bg: #111210;
     --shadow: 0 8px 28px rgba(0, 0, 0, 0.2);
+    --link-color: #d8bd83;
+    --link-hover-color: #ddc28a;
+    --auth-bg: #171817;
+    --auth-ink: #f2ede2;
+    --auth-muted: #b2ada2;
+    --auth-input-bg: #242521;
+    --auth-input-border: #454740;
 }
 
 /* ========================================
@@ -2017,3 +2031,221 @@ html[data-theme="dark"] .auth-primary-button {
     font-size: 0.85rem;
     font-weight: 500;
 }
+.auth-forgot-password {
+    color: var(--link-color);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+    .auth-forgot-password:hover,
+    .auth-forgot-password:focus-visible {
+        color: var(--link-hover-color);
+        text-decoration: underline;
+    }
+/* =========================================
+   AUTH PAGES - THEME FIX
+   Áp dụng cho Login, Register và các trang OTP
+========================================= */
+
+.auth-split-page,
+.auth-form-panel {
+    background: var(--auth-bg);
+    color: var(--text-main);
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.auth-heading h2,
+.auth-field label {
+    color: var(--auth-ink);
+}
+
+.auth-heading p,
+.auth-switch,
+.auth-home-link {
+    color: var(--auth-muted);
+}
+
+.auth-heading .auth-eyebrow {
+    color: var(--accent);
+}
+
+.auth-field .form-control {
+    border-color: var(--auth-input-border);
+    background: var(--auth-input-bg);
+    color: var(--auth-ink);
+}
+
+    .auth-field .form-control::placeholder {
+        color: var(--auth-muted);
+    }
+
+    .auth-field .form-control:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px color-mix( in srgb, var(--accent) 18%, transparent );
+    }
+
+.auth-switch a,
+.auth-home-link:hover,
+.auth-mobile-brand {
+    color: var(--link-color);
+}
+
+.auth-legal {
+    border-top-color: var(--border-color);
+    color: var(--text-muted);
+}
+
+.auth-primary-button {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--accent-contrast);
+}
+
+    .auth-primary-button:hover {
+        border-color: var(--accent-hover);
+        background: var(--accent-hover);
+        color: var(--accent-contrast);
+    }
+/* ==============================
+   OTP / AUTHENTICATION PAGES
+   TRÈS BOND
+============================== */
+
+.otp-page {
+    color: var(--text-main);
+}
+
+.otp-card {
+    background: var(--surface);
+    color: var(--text-main);
+    border: 1px solid var(--border-color) !important;
+    box-shadow: var(--shadow) !important;
+}
+
+    .otp-card h2,
+    .otp-card .form-label,
+    .otp-email {
+        color: var(--text-main);
+    }
+
+    .otp-card .text-muted {
+        color: var(--text-muted) !important;
+    }
+
+.otp-input {
+    color: var(--text-main);
+    background: var(--surface);
+    border-color: var(--border-color);
+}
+
+    .otp-input:focus {
+        color: var(--text-main);
+        background: var(--surface);
+        border-color: var(--accent);
+        box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--accent) 20%, transparent);
+    }
+
+    .otp-input::placeholder {
+        color: var(--text-muted);
+        opacity: 0.8;
+    }
+
+/* Nút chính */
+.otp-primary-btn {
+    color: var(--accent-contrast);
+    background: var(--accent);
+    border: 1px solid var(--accent);
+    font-weight: 600;
+    transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+    .otp-primary-btn:hover,
+    .otp-primary-btn:focus-visible {
+        color: var(--accent-contrast);
+        background: var(--accent-hover);
+        border-color: var(--accent-hover);
+    }
+
+    .otp-primary-btn:hover {
+        transform: translateY(-1px);
+    }
+
+/* Nút phụ */
+.otp-outline-btn {
+    color: var(--accent);
+    background: transparent;
+    border: 1px solid var(--accent);
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+    .otp-outline-btn:hover,
+    .otp-outline-btn:focus-visible {
+        color: var(--accent-contrast);
+        background: var(--accent);
+        border-color: var(--accent);
+    }
+
+/* Liên kết điều hướng */
+.otp-back-link {
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+    .otp-back-link:hover,
+    .otp-back-link:focus-visible {
+        color: var(--accent-hover);
+        text-decoration: underline;
+    }
+
+.otp-divider {
+    border-color: var(--border-color);
+    opacity: 1;
+}
+/* TRÈS BOND - OTP buttons */
+
+.otp-primary-btn {
+    color: var(--accent-contrast);
+    background: var(--accent);
+    border: 1px solid var(--accent);
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+    .otp-primary-btn:hover,
+    .otp-primary-btn:focus-visible {
+        color: var(--accent-contrast);
+        background: var(--accent-hover);
+        border-color: var(--accent-hover);
+    }
+
+.otp-outline-btn {
+    color: var(--accent);
+    background: transparent;
+    border: 1px solid var(--accent);
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+    .otp-outline-btn:hover,
+    .otp-outline-btn:focus-visible {
+        color: var(--accent-contrast);
+        background: var(--accent);
+        border-color: var(--accent);
+    }
+
+.otp-back-link {
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+    .otp-back-link:hover,
+    .otp-back-link:focus-visible {
+        color: var(--accent-hover);
+        text-decoration: underline;
+    }
