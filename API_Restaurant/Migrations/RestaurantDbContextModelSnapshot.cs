@@ -59,6 +59,27 @@ namespace API_Restaurant.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
 
+                    b.Property<DateTime?>("OtpDailyCountDateUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("OtpDailySendCount")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("OtpExpiresAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("OtpFailedAttempts")
+                        .HasColumnType("int");
+
+                    b.Property<string>("OtpHash")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("OtpLastSentAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("OtpPurpose")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("PasswordHash")
                         .HasColumnType("nvarchar(max)");
 
