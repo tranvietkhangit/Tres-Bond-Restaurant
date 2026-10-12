@@ -1,0 +1,263 @@
+﻿@model MVC_Restaurant.Models.ContactViewModel
+
+@{
+    ViewData["Title"] = "Liên hệ";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/contact.css" asp-append-version="true" />
+}
+<main class="contact-page">
+    <div class="container">
+
+        <header class="text-center mb-5">
+            <div class="contact-eyebrow">TRÈS BOND · Get in touch</div>
+            <h1 class="contact-heading">Chúng tôi luôn<br />lắng nghe bạn</h1>
+            <p class="contact-intro">
+                Một câu hỏi, một lời góp ý hay một mong muốn đặc biệt cho
+                trải nghiệm dùng bữa? Hãy gửi lời nhắn đến TRÈS BOND.
+                Chúng tôi rất mong được kết nối cùng bạn.
+            </p>
+        </header>
+
+        @if (TempData["ContactSuccess"] is string successMessage)
+        {
+            <div class="modal fade"
+                 id="contactSuccessModal"
+                 tabindex="-1"
+                 aria-labelledby="contactSuccessModalLabel"
+                 aria-hidden="true">
+
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content contact-success-modal">
+                        <div class="modal-body text-center p-4 p-md-5">
+
+                            <div class="contact-success-icon">
+                                <i class="bi bi-check-lg"></i>
+                            </div>
+
+                            <h5 id="contactSuccessModalLabel" class="mt-4 mb-3">
+                                Gửi liên hệ thành công!
+                            </h5>
+
+                            <p class="contact-success-message mb-4">
+                                @successMessage
+                            </p>
+
+                            <button type="button"
+                                    class="contact-success-button"
+                                    data-bs-dismiss="modal">
+                                Đóng
+                            </button>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="row g-4 g-lg-5 align-items-stretch">
+
+            <div class="col-lg-7">
+                <section class="contact-card">
+                    <h2 class="contact-card-title">Gửi lời nhắn</h2>
+                    <p class="contact-description mb-4">
+                        Điền thông tin bên dưới, đội ngũ TRÈS BOND sẽ tiếp nhận
+                        yêu cầu của bạn.
+                    </p>
+
+                    <form id="contactForm"
+                          asp-controller="Home"
+                          asp-action="Contact"
+                          method="post"
+                          novalidate>
+
+                        <div asp-validation-summary="ModelOnly"
+                             class="alert alert-danger"
+                             role="alert"></div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="FullName" class="form-label">
+                                    Họ và tên <span class="text-danger">*</span>
+                                </label>
+
+                                <input asp-for="FullName"
+                                       class="form-control"
+                                       placeholder="Nhập họ và tên của bạn"
+                                       autocomplete="name" />
+                                <span asp-validation-for="FullName"
+                                      class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Email" class="form-label">
+                                    Email <span class="text-danger">*</span>
+                                </label>
+                                <input asp-for="Email"
+                                       class="form-control"
+                                       placeholder="email@example.com"
+                                       autocomplete="email" />
+                                <span asp-validation-for="Email"
+                                      class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="PhoneNumber" class="form-label">
+                                    Số điện thoại
+                                </label>
+                                <input asp-for="PhoneNumber"
+                                       class="form-control"
+                                       placeholder="Số điện thoại của bạn"
+                                       autocomplete="tel" />
+                                <span asp-validation-for="PhoneNumber"
+                                      class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label asp-for="Subject" class="form-label">
+                                    Chủ đề <span class="text-danger">*</span>
+                                </label>
+                                <input asp-for="Subject"
+                                       class="form-control"
+                                       placeholder="Bạn muốn trao đổi về điều gì?" />
+                                <span asp-validation-for="Subject"
+                                      class="text-danger"></span>
+                            </div>
+
+                            <div class="col-12">
+                                <label asp-for="Message" class="form-label">
+                                    Nội dung <span class="text-danger">*</span>
+                                </label>
+                                <textarea asp-for="Message"
+                                          class="form-control"
+                                          rows="6"
+                                          placeholder="Chia sẻ lời nhắn của bạn với chúng tôi..."></textarea>
+                                <span asp-validation-for="Message"
+                                      class="text-danger"></span>
+                                <div class="form-text">
+                                    Nội dung từ 10 đến 2000 ký tự.
+                                </div>
+                            </div>
+
+                            <div class="col-12 mt-4">
+                                <button type="submit" class="contact-submit">
+                                    Gửi liên hệ
+                                    <span aria-hidden="true"> →</span>
+                                </button>
+                                <p class="contact-description mt-3 mb-0">
+                                    Các trường có dấu <span class="text-danger">*</span>
+                                    là bắt buộc.
+                                </p>
+                            </div>
+                        </div>
+                    </form>
+                </section>
+            </div>
+
+            <div class="col-lg-5">
+                <section class="contact-card">
+                    <div class="contact-eyebrow mb-3">We'd love to hear from you</div>
+                    <h2 class="contact-card-title">Kết nối với chúng tôi</h2>
+                    <p class="contact-description">
+                        TRÈS BOND trân trọng từng ý kiến đóng góp để mang đến
+                        trải nghiệm nhà hàng chu đáo và đáng nhớ hơn.
+                    </p>
+
+                    <div class="contact-info-panel">
+                        <div class="contact-info-item">
+
+                            <!-- Địa điểm -->
+                            <div class="contact-icon" aria-hidden="true">
+                                <i class="bi bi-geo-alt"></i>
+                            </div>
+
+                            <div>
+                                <div class="contact-info-label">Địa điểm</div>
+                                <p class="contact-info-value">
+                                    Đà Lạt, Lâm Đồng, Việt Nam
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="contact-info-item">
+                            <!-- Email -->
+                            <div class="contact-icon" aria-hidden="true">
+                                <i class="bi bi-envelope"></i>
+                            </div>
+                            <div>
+                                <div class="contact-info-label">Email</div>
+                                <p class="contact-info-value">
+                                    <a href="mailto:tresbondexperience@gmail.com"
+                                       class="text-reset text-decoration-none">
+                                        tresbondexperience@gmail.com
+                                    </a>
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="contact-info-item">
+
+                            <!-- Giờ hoạt động -->
+                            <div class="contact-icon" aria-hidden="true">
+                                <i class="bi bi-clock"></i>
+                            </div>
+
+                            <div>
+                                <div class="contact-info-label">Giờ hoạt động</div>
+                                <p class="contact-info-value">
+                                    Vui lòng liên hệ nhà hàng để được hỗ trợ.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-2">
+                        <p class="contact-description mb-0">
+                            <strong>TRÈS BOND</strong><br />
+                            A thoughtful dining experience.
+                        </p>
+                    </div>
+                </section>
+            </div>
+
+        </div>
+    </div>
+</main>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        $(function () {
+            const form = $("#contactForm");
+
+            form.validate({
+                errorElement: "span",
+                errorClass: "text-danger",
+                errorPlacement: function (error, element) {
+                    const validationSpan = element
+                        .closest(".col-12, .col-md-6")
+                        .find("[data-valmsg-for='" + element.attr("name") + "']");
+
+                    if (validationSpan.length) {
+                        validationSpan.empty().append(error);
+                    } else {
+                        error.insertAfter(element);
+                    }
+                },
+                highlight: function (element) {
+                    $(element).addClass("is-invalid");
+                },
+                unhighlight: function (element) {
+                    $(element).removeClass("is-invalid");
+                }
+            });
+            const modalElement = document.getElementById("contactSuccessModal");
+
+            if (modalElement && window.bootstrap) {
+                const successModal = new bootstrap.Modal(modalElement);
+                successModal.show();
+            }
+        });
+    </script>
+}

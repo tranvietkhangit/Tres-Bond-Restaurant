@@ -1,4 +1,8 @@
-﻿namespace MVC_Restaurant.Services
+﻿
+using System.Net.Http.Json;
+using MVC_Restaurant.Models;
+
+namespace MVC_Restaurant.Services
 {
     public class RestaurantApiService
     {
@@ -16,6 +20,27 @@
         {
             using var response = await _httpClient.GetAsync(
                 "swagger/index.html",
+                cancellationToken);
+
+            return response.IsSuccessStatusCode;
+        }
+
+        public async Task<bool> SendContactAsync(
+            ContactViewModel model,
+            CancellationToken cancellationToken = default)
+        {
+            var request = new
+            {
+                model.FullName,
+                model.Email,
+                model.PhoneNumber,
+                model.Subject,
+                model.Message
+            };
+
+            using var response = await _httpClient.PostAsJsonAsync(
+                "api/Contacts",
+                request,
                 cancellationToken);
 
             return response.IsSuccessStatusCode;
