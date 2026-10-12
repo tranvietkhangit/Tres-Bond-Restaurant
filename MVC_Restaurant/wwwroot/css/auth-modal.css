@@ -1,0 +1,74 @@
+﻿/* Nền tối phía sau popup */
+#registerSuccessModal {
+    z-index: 10000;
+}
+
+    #registerSuccessModal .modal-dialog {
+        max-width: 440px;
+        margin: 1.75rem auto;
+    }
+
+    #registerSuccessModal .modal-content {
+        background: var(--surface);
+        color: var(--text-main);
+        border: 1px solid var(--border-color);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+    }
+
+    #registerSuccessModal .modal-body {
+        padding: 40px 32px !important;
+    }
+
+    #registerSuccessModal .contact-success-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 68px;
+        height: 68px;
+        margin: 0 auto;
+        color: #fff;
+        background: #6b9875;
+        border-radius: 50%;
+        font-size: 32px;
+    }
+
+    #registerSuccessModal h5 {
+        color: var(--text-main);
+        font-family: "Playfair Display", serif;
+        font-size: 1.5rem;
+        font-weight: 600;
+    }
+
+    #registerSuccessModal .contact-success-message {
+        color: var(--text-muted);
+        font-size: 0.95rem;
+        line-height: 1.7;
+    }
+
+    #registerSuccessModal .contact-success-button {
+        min-width: 120px;
+        padding: 11px 28px;
+        color: #fff;
+        background: #6b9875;
+        border: 1px solid #6b9875;
+        border-radius: 6px;
+        font-weight: 500;
+        transition: background 0.2s ease;
+    }
+
+        #registerSuccessModal .contact-success-button:hover {
+            background: #527d5c;
+            border-color: #527d5c;
+        }
+
+@media (max-width: 576px) {
+    #registerSuccessModal .modal-dialog {
+        margin: 1rem;
+    }
+
+    #registerSuccessModal .modal-body {
+        padding: 32px 22px !important;
+    }
+}

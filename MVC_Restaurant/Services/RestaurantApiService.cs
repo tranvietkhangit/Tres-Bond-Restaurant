@@ -1,5 +1,4 @@
-﻿
-using System.Net.Http.Json;
+﻿using System.Net.Http.Json;
 using MVC_Restaurant.Models;
 
 namespace MVC_Restaurant.Services
@@ -44,6 +43,38 @@ namespace MVC_Restaurant.Services
                 cancellationToken);
 
             return response.IsSuccessStatusCode;
+        }
+        public async Task<HttpResponseMessage> RegisterAsync(
+    RegisterViewModel model,
+    CancellationToken cancellationToken = default)
+        {
+            var request = new
+            {
+                FullName = model.FullName.Trim(),
+                Email = model.Email.Trim(),
+                model.Password
+            };
+
+            return await _httpClient.PostAsJsonAsync(
+                "api/Auth/Register",
+                request,
+                cancellationToken);
+        }
+
+        public async Task<HttpResponseMessage> LoginAsync(
+            LoginViewModel model,
+            CancellationToken cancellationToken = default)
+        {
+            var request = new
+            {
+                Email = model.Email.Trim(),
+                model.Password
+            };
+
+            return await _httpClient.PostAsJsonAsync(
+                "api/Auth/Login",
+                request,
+                cancellationToken);
         }
     }
 }

@@ -1,0 +1,253 @@
+﻿@model MVC_Restaurant.Models.LoginViewModel
+
+@{
+    ViewData["Title"] = "Đăng nhập";
+    Layout = "_Layout";
+}
+
+<div class="auth-split-page">
+    <section class="auth-hero-panel">
+        <div class="auth-hero-overlay"></div>
+
+        <a asp-controller="Home" asp-action="Index" class="auth-hero-brand">
+            TRÈS BOND
+        </a>
+
+        <div class="auth-hero-content">
+            <span class="auth-hero-eyebrow">WELCOME BACK</span>
+
+            <h1>
+                Một bàn tiệc.<br />
+                Ngàn dư vị.
+            </h1>
+
+            <p>
+                Trở lại TRÈS BOND, nơi hương vị tinh tế
+                hòa quyện cùng những khoảnh khắc đáng nhớ.
+            </p>
+
+            <div class="auth-hero-divider"></div>
+
+            <span class="auth-hero-caption">
+                FINE DINING · MEMORABLE MOMENTS
+            </span>
+        </div>
+
+        <div class="auth-hero-footer">
+            <span>TRÈS BOND</span>
+            <span>EST. WITH PASSION</span>
+        </div>
+    </section>
+
+    <section class="auth-form-panel">
+        <div class="auth-form-container">
+            <a asp-controller="Home" asp-action="Index"
+               class="auth-mobile-brand">TRÈS BOND</a>
+
+            <div class="auth-heading">
+                <span class="auth-eyebrow">YOUR TABLE AWAITS</span>
+                <h2>Chào mừng trở lại</h2>
+                <p>Đăng nhập vào tài khoản của bạn.</p>
+            </div>
+
+            @if (TempData["RegisterSuccess"] is string successMessage)
+            {
+                <div class="modal fade"
+                     id="registerSuccessModal"
+                     tabindex="-1"
+                     aria-labelledby="registerSuccessModalLabel"
+                     aria-hidden="true">
+
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content contact-success-modal">
+                            <div class="modal-body text-center p-4 p-md-5">
+
+                                <div class="contact-success-icon">
+                                    <i class="bi bi-check-lg"></i>
+                                </div>
+
+                                <h5 id="registerSuccessModalLabel" class="mt-4 mb-3">
+                                    Đăng ký thành công!
+                                </h5>
+
+                                <p class="contact-success-message mb-4">
+                                    @successMessage
+                                </p>
+
+                                <button type="button"
+                                        class="contact-success-button"
+                                        data-bs-dismiss="modal">
+                                    Đóng
+                                </button>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <form asp-controller="Account" asp-action="Login" method="post">
+                @Html.AntiForgeryToken()
+                <input asp-for="ReturnUrl" type="hidden" />
+
+                <div asp-validation-summary="ModelOnly"
+                     class="auth-validation-summary"
+                     role="alert"></div>
+
+                <div class="auth-field">
+                    <label asp-for="Email">Địa chỉ email</label>
+
+                    <input asp-for="Email"
+                           class="form-control"
+                           placeholder="Nhập email"
+                           autocomplete="email" />
+
+                    <span asp-validation-for="Email"
+                          class="text-danger small"></span>
+                </div>
+
+                <div class="auth-field">
+                    <label asp-for="Password">Mật khẩu</label>
+
+                    <div class="password-input-wrapper">
+                        <input asp-for="Password"
+                               id="loginPassword"
+                               type="password"
+                               class="form-control password-input"
+                               placeholder="Nhập mật khẩu"
+                               autocomplete="current-password" />
+
+                        <button type="button"
+                                class="password-toggle"
+                                data-password-target="loginPassword"
+                                aria-label="Hiện mật khẩu"
+                                aria-pressed="false">
+                            <i class="bi bi-eye"></i>
+                        </button>
+                    </div>
+
+                    <span asp-validation-for="Password"
+                          class="text-danger small"></span>
+                </div>
+
+                <button type="submit" class="auth-primary-button">
+                    Đăng nhập
+                    <i class="bi bi-arrow-right"></i>
+                </button>
+            </form>
+
+            <div class="auth-switch">
+                Chưa có tài khoản?
+                <a asp-controller="Account" asp-action="Register">
+                    Đăng ký ngay
+                </a>
+            </div>
+
+            <a asp-controller="Home" asp-action="Index" class="auth-home-link">
+                <i class="bi bi-arrow-left"></i>
+                Quay về trang chủ
+            </a>
+
+            <div class="auth-legal">
+                Bằng việc tiếp tục, bạn đồng ý với các chính sách
+                sử dụng dịch vụ của TRÈS BOND.
+            </div>
+        </div>
+    </section>
+</div>
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/auth-modal.css"
+          asp-append-version="true" />
+
+    <style>
+        .password-input-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+            .password-input-wrapper .password-input {
+                width: 100%;
+                padding-right: 48px;
+            }
+
+        .password-toggle {
+            position: absolute;
+            top: 50%;
+            right: 12px;
+            transform: translateY(-50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            border: none;
+            background: transparent;
+            color: #777;
+            cursor: pointer;
+            z-index: 2;
+        }
+
+            .password-toggle i {
+                font-size: 1.15rem;
+                line-height: 1;
+            }
+
+            .password-toggle:hover {
+                color: #123524;
+            }
+
+            .password-toggle:focus-visible {
+                outline: 2px solid #123524;
+                outline-offset: 2px;
+                border-radius: 4px;
+            }
+    </style>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            document.querySelectorAll(".password-toggle").forEach(function (button) {
+                button.addEventListener("click", function () {
+                    const targetId = button.getAttribute("data-password-target");
+                    const passwordInput = document.getElementById(targetId);
+
+                    if (!passwordInput) return;
+
+                    const isPassword = passwordInput.type === "password";
+
+                    passwordInput.type = isPassword ? "text" : "password";
+
+                    const icon = button.querySelector("i");
+
+                    if (icon) {
+                        icon.classList.toggle("bi-eye", !isPassword);
+                        icon.classList.toggle("bi-eye-slash", isPassword);
+                    }
+
+                    button.setAttribute(
+                        "aria-label",
+                        isPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"
+                    );
+
+                    button.setAttribute(
+                        "aria-pressed",
+                        isPassword ? "true" : "false"
+                    );
+                });
+            });
+
+            const modalElement = document.getElementById("registerSuccessModal");
+
+            if (modalElement && typeof bootstrap !== "undefined") {
+                const successModal = new bootstrap.Modal(modalElement);
+                successModal.show();
+            }
+        });
+    </script>
+}

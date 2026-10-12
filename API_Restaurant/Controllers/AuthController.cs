@@ -61,16 +61,18 @@ namespace API_Restaurant.Controllers
 
             if (!result.Succeeded)
             {
-                return BadRequest(new
+                var errors = result.Errors.Select(e => new
                 {
-                    message = "Đăng ký tài khoản thất bại",
-                    errors = result.Errors.Select(e => new
-                    {
-                        code = e.Code,
-                        description = e.Description
-                    })
+                    code = e.Code,
+                    field = "Password",
+                    description = TranslateIdentityError(e.Code)
                 });
 
+                return BadRequest(new
+                {
+                    message = "Đăng ký tài khoản thất bại.",
+                    errors
+                });
             }
             var roleResult = await _userManager.AddToRoleAsync(user, "Customer");
 
@@ -135,8 +137,6 @@ namespace API_Restaurant.Controllers
                     message = "Email hoặc mật khẩu không chính xác"
                 });
             }
-
-            // Đăng nhập thành công: xóa số lần đăng nhập thất bại
             await _userManager.ResetAccessFailedCountAsync(user);
 
             var roles = await _userManager.GetRolesAsync(user);
@@ -201,5 +201,41 @@ namespace API_Restaurant.Controllers
                 }
             });
         }
+        private static string TranslateIdentityError(string code)
+        {
+            return code switch
+            {
+                "PasswordTooShort" =>
+                    "Mật khẩu phải có ít nhất 8 ký tự.",
+
+                "PasswordRequiresNonAlphanumeric" =>
+                    "Mật khẩu phải có ít nhất một ký tự đặc biệt.",
+
+                "PasswordRequiresDigit" =>
+                    "Mật khẩu phải có ít nhất một chữ số.",
+
+                "PasswordRequiresUpper" =>
+                    "Mật khẩu phải có ít nhất một chữ cái viết hoa.",
+
+                "PasswordRequiresLower" =>
+                    "Mật khẩu phải có ít nhất một chữ cái viết thường.",
+
+                "DuplicateUserName" =>
+                    "Tên đăng nhập này đã được sử dụng.",
+
+                "DuplicateEmail" =>
+                    "Email này đã được đăng ký.",
+
+                "InvalidEmail" =>
+                    "Email không đúng định dạng.",
+
+                "InvalidUserName" =>
+                    "Tên đăng nhập không hợp lệ.",
+
+                _ =>
+                    "Thông tin đăng ký chưa hợp lệ. Vui lòng kiểm tra lại."
+            };
+        }
     }
+
 }
