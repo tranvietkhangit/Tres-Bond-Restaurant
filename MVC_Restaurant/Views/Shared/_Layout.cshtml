@@ -142,70 +142,140 @@
 
     <footer class="site-footer">
         <div class="container">
-            <div class="row gy-4">
-                <div class="col-lg-5">
+            <div class="row gy-5 footer-main">
+                <div class="col-lg-4 col-md-6">
                     <a class="footer-brand"
                        asp-controller="Home"
                        asp-action="Index">
                         TRÈS BOND
                     </a>
 
+                    <p class="footer-tagline">
+                        FINE DINING · ĐÀ LẠT
+                    </p>
+
                     <p class="footer-description">
                         Không chỉ là một bữa ăn, mà còn là hành trình
                         khám phá hương vị, sự tinh tế và những khoảnh
                         khắc đáng nhớ.
                     </p>
+
+                    <div class="footer-socials">
+                        <a href="https://www.facebook.com/"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           aria-label="Facebook">
+                            <i class="bi bi-facebook"></i>
+                        </a>
+
+                        <a href="https://www.instagram.com/"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           aria-label="Instagram">
+                            <i class="bi bi-instagram"></i>
+                        </a>
+
+                        <a href="https://www.tiktok.com/"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           aria-label="TikTok">
+                            <i class="bi bi-tiktok"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-2 col-md-6">
+                    <h6 class="footer-heading">Khám phá</h6>
+
+                    <ul class="footer-links">
+                        <li>
+                            <a asp-controller="Home" asp-action="Index">
+                                Trang chủ
+                            </a>
+                        </li>
+                        <li>
+                            <a asp-controller="Menus" asp-action="Index">
+                                Thực đơn
+                            </a>
+                        </li>
+                        <li>
+                            <a asp-controller="Reservations" asp-action="Create">
+                                Đặt bàn
+                            </a>
+                        </li>
+                        <li>
+                            <a asp-controller="Home" asp-action="About">
+                                Về chúng tôi
+                            </a>
+                        </li>
+                        <li>
+                            <a asp-controller="Home" asp-action="Contact">
+                                Liên hệ
+                            </a>
+                        </li>
+                    </ul>
                 </div>
 
-                <div class="col-6 col-lg-3">
-                    <h6>Khám phá</h6>
+                <div class="col-6 col-lg-3 col-md-6">
+                    <h6 class="footer-heading">Liên hệ</h6>
 
-                    <a asp-controller="Home"
-                       asp-action="Index">
-                        Trang chủ
-                    </a>
-
-                    <a asp-controller="Menus"
-                       asp-action="Index">
-                        Thực đơn
-                    </a>
-
-                    <a asp-controller="Reservations"
-                       asp-action="Create">
-                        Đặt bàn
-                    </a>
-
-                    <a asp-controller="Home"
-                       asp-action="About">
-                        Về chúng tôi
-                    </a>
-                    <a asp-controller="Home"
-                       asp-action="Contact">
-                        Liên hệ
-                    </a>
+                    <ul class="footer-contact">
+                        <li>
+                            <i class="bi bi-geo-alt" aria-hidden="true"></i>
+                            <span>Đà Lạt, Lâm Đồng, Việt Nam</span>
+                        </li>
+                        <li>
+                            <i class="bi bi-clock" aria-hidden="true"></i>
+                            <span>Giờ hoạt động: vui lòng liên hệ nhà hàng</span>
+                        </li>
+                        <li>
+                            <i class="bi bi-envelope" aria-hidden="true"></i>
+                            <span>tresbondexperience@gmail.com</span>
+                        </li>
+                    </ul>
                 </div>
+                <div class="col-lg-3 col-md-6 footer-support">
+                    <h6 class="footer-heading">Hỗ trợ khách hàng</h6>
 
-                <div class="col-6 col-lg-4">
-                    <h6>Liên hệ</h6>
-
-                    <p>
-                        Đà Lạt, Lâm Đồng, Việt Nam
-                    </p>
-
-                    <p>
-                        Fine Dining · Culinary Experience
-                    </p>
+                    <ul class="footer-links">
+                        <li>
+                            <a asp-controller="Policies" asp-action="Index">
+                                Chính sách & hỗ trợ
+                            </a>
+                        </li>
+                        <li>
+                            <a asp-controller="Policies" asp-action="Reservation">
+                                Chính sách đặt bàn
+                            </a>
+                        </li>
+                        <li>
+                            <a asp-controller="Policies" asp-action="Cancellation">
+                                Chính sách hủy bàn
+                            </a>
+                        </li>
+                        <li>
+                            <a asp-controller="Policies" asp-action="Privacy">
+                                Chính sách quyền riêng tư
+                            </a>
+                        </li>
+                        <li>
+                            <a asp-controller="Policies" asp-action="Terms">
+                                Điều khoản sử dụng
+                            </a>
+                        </li>
+                    </ul>
                 </div>
             </div>
-
             <div class="footer-bottom">
                 <span>
-                    © @DateTime.Now.Year Très Bond. All rights reserved.
+                    © @DateTime.Now.Year TRÈS BOND Restaurant.
+                    All rights reserved.
                 </span>
 
-                <span>
-                    An exceptional dining experience.
-                </span>
+                <div class="footer-bottom-links">
+                    <a href="/Policies/Privacy">Quyền riêng tư</a>
+                    <span aria-hidden="true">·</span>
+                    <a href="/Policies/Terms">Điều khoản sử dụng</a>
+                </div>
             </div>
         </div>
     </footer>

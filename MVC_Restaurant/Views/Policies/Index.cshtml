@@ -1,0 +1,84 @@
+﻿@{
+    ViewData["Title"] = "Chính sách & hỗ trợ";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/policies.css" asp-append-version="true" />
+}
+
+<section class="policy-page">
+    <div class="container">
+        <div class="policy-hero">
+            <p class="policy-eyebrow">TRÈS BOND · CUSTOMER CARE</p>
+            <h1>Chính sách & hỗ trợ</h1>
+            <p>
+                Những thông tin cần thiết giúp bạn hiểu rõ cách đặt bàn,
+                quản lý lịch hẹn và sử dụng website TRÈS BOND.
+            </p>
+        </div>
+
+        <div class="policy-cards">
+            <a class="policy-card" asp-action="Reservation">
+                <span class="policy-card-icon">
+                    <i class="bi bi-calendar-check"></i>
+                </span>
+                <h2>Chính sách đặt bàn</h2>
+                <p>
+                    Tìm hiểu quy trình gửi yêu cầu đặt bàn và các thông tin
+                    cần cung cấp để nhà hàng hỗ trợ bạn.
+                </p>
+                <span class="policy-card-link">
+                    Xem chính sách <i class="bi bi-arrow-right"></i>
+                </span>
+            </a>
+
+            <a class="policy-card" asp-action="Cancellation">
+                <span class="policy-card-icon">
+                    <i class="bi bi-calendar-x"></i>
+                </span>
+                <h2>Hủy và thay đổi đặt bàn</h2>
+                <p>
+                    Hướng dẫn xử lý khi bạn cần thay đổi lịch hẹn
+                    hoặc không thể đến nhà hàng.
+                </p>
+                <span class="policy-card-link">
+                    Xem chính sách <i class="bi bi-arrow-right"></i>
+                </span>
+            </a>
+
+            <a class="policy-card" asp-action="Privacy">
+                <span class="policy-card-icon">
+                    <i class="bi bi-shield-lock"></i>
+                </span>
+                <h2>Quyền riêng tư</h2>
+                <p>
+                    Tìm hiểu về thông tin cá nhân và các nguyên tắc
+                    bảo vệ dữ liệu khi sử dụng website.
+                </p>
+                <span class="policy-card-link">
+                    Xem chính sách <i class="bi bi-arrow-right"></i>
+                </span>
+            </a>
+
+            <a class="policy-card" asp-action="Terms">
+                <span class="policy-card-icon">
+                    <i class="bi bi-file-earmark-text"></i>
+                </span>
+                <h2>Điều khoản sử dụng</h2>
+                <p>
+                    Các nguyên tắc cơ bản khi truy cập website,
+                    tạo tài khoản và sử dụng tính năng đặt bàn.
+                </p>
+                <span class="policy-card-link">
+                    Xem điều khoản <i class="bi bi-arrow-right"></i>
+                </span>
+            </a>
+        </div>
+
+        <div class="policy-note mt-4">
+            Bạn cần hỗ trợ thêm? Hãy truy cập trang
+            <a asp-controller="Home" asp-action="Contact">Liên hệ</a>
+            để tìm thông tin liên hệ của TRÈS BOND.
+        </div>
+    </div>
+</section>

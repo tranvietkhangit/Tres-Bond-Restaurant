@@ -1,0 +1,109 @@
+﻿@{
+    ViewData["Title"] = "Điều khoản sử dụng";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/policies.css" asp-append-version="true" />
+}
+
+<section class="policy-page">
+    <div class="container">
+        <div class="policy-hero">
+            <p class="policy-eyebrow">TERMS OF USE</p>
+            <h1>Điều khoản sử dụng</h1>
+            <p>
+                Các nguyên tắc cơ bản giúp khách hàng sử dụng website
+                TRÈS BOND một cách phù hợp và an toàn.
+            </p>
+        </div>
+
+        <div class="policy-layout">
+            <aside class="policy-sidebar">
+                <h2>Chính sách</h2>
+                <nav>
+                    <a asp-action="Reservation">Chính sách đặt bàn</a>
+                    <a asp-action="Cancellation">Hủy / đổi lịch</a>
+                    <a asp-action="Privacy">Quyền riêng tư</a>
+                    <a class="active" asp-action="Terms">Điều khoản sử dụng</a>
+                </nav>
+            </aside>
+
+            <article class="policy-content">
+                <h2>1. Phạm vi áp dụng</h2>
+                <p>
+                    Điều khoản này áp dụng cho việc truy cập và sử dụng
+                    website TRÈS BOND, bao gồm việc xem thông tin nhà hàng,
+                    đăng ký tài khoản và sử dụng các chức năng được cung cấp.
+                </p>
+
+                <h2>2. Tài khoản khách hàng</h2>
+                <p>
+                    Khi đăng ký tài khoản, khách hàng cần cung cấp thông tin
+                    chính xác theo yêu cầu và chủ động bảo vệ thông tin đăng nhập.
+                    Khách hàng nên thông báo khi phát hiện tài khoản có dấu hiệu
+                    bị truy cập trái phép.
+                </p>
+
+                <h2>3. Sử dụng website</h2>
+                <p>Khách hàng không được sử dụng website để:</p>
+                <ul>
+                    <li>Cung cấp thông tin giả mạo nhằm gây nhầm lẫn hoặc cản trở hoạt động.</li>
+                    <li>Cố ý truy cập trái phép vào tài khoản hoặc hệ thống.</li>
+                    <li>Phát tán mã độc hoặc thực hiện hành vi gây ảnh hưởng đến hệ thống.</li>
+                    <li>Sử dụng website cho mục đích trái pháp luật.</li>
+                </ul>
+
+                <h2>4. Yêu cầu đặt bàn</h2>
+                <p>
+                    Khách hàng cần cung cấp thông tin đặt bàn chính xác.
+                    Yêu cầu chỉ được xem là đã xác nhận khi có trạng thái
+                    hoặc thông báo xác nhận phù hợp từ nhà hàng.
+                </p>
+                <p>
+                    Việc gửi yêu cầu đặt bàn phải tuân theo chính sách đặt bàn
+                    và chính sách hủy hoặc thay đổi đặt bàn được công bố trên website.
+                </p>
+
+                <h2>5. Nội dung website</h2>
+                <p>
+                    Thông tin giới thiệu, thực đơn và hình ảnh được cung cấp
+                    nhằm hỗ trợ khách hàng tìm hiểu về nhà hàng. Thông tin
+                    thực tế có thể được cập nhật theo hoạt động của nhà hàng.
+                    Khách hàng nên liên hệ nhà hàng nếu cần xác nhận thông tin
+                    quan trọng trước khi đến.
+                </p>
+
+                <h2>6. Tính sẵn sàng của hệ thống</h2>
+                <p>
+                    Website có thể tạm thời không khả dụng do bảo trì, lỗi
+                    kỹ thuật hoặc các yếu tố ngoài khả năng kiểm soát.
+                    Trong trường hợp không thể gửi yêu cầu đặt bàn trực tuyến,
+                    khách hàng có thể tìm thông tin liên hệ để được hỗ trợ.
+                </p>
+
+                <h2>7. Thay đổi điều khoản</h2>
+                <p>
+                    Nội dung điều khoản có thể được cập nhật khi chức năng
+                    hoặc quy trình hoạt động thay đổi. Phiên bản áp dụng cần
+                    được công bố rõ ràng để khách hàng có thể tham khảo.
+                </p>
+
+                <h2>8. Liên hệ</h2>
+                <p>
+                    Nếu cần giải đáp về điều khoản sử dụng, vui lòng truy cập
+                    trang <a asp-controller="Home" asp-action="Contact">Liên hệ</a>.
+                </p>
+
+                <div class="policy-note">
+                    Điều khoản này là bản nội dung mẫu cho dự án. Cần được
+                    rà soát và hoàn thiện trước khi áp dụng cho hoạt động
+                    kinh doanh thực tế.
+                </div>
+
+                <a class="policy-back-link" asp-action="Index">
+                    <i class="bi bi-arrow-left"></i> Tất cả chính sách
+                </a>
+            </article>
+        </div>
+    </div>
+</section>

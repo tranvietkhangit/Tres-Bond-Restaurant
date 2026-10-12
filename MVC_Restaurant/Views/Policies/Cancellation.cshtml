@@ -1,0 +1,80 @@
+﻿@{
+    ViewData["Title"] = "Chính sách hủy và thay đổi đặt bàn";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/policies.css" asp-append-version="true" />
+}
+
+<section class="policy-page">
+    <div class="container">
+        <div class="policy-hero">
+            <p class="policy-eyebrow">CANCELLATION POLICY</p>
+            <h1>Hủy và thay đổi đặt bàn</h1>
+            <p>
+                Nếu kế hoạch của bạn thay đổi, hãy chủ động thông báo
+                để nhà hàng có thể sắp xếp phục vụ phù hợp.
+            </p>
+        </div>
+
+        <div class="policy-layout">
+            <aside class="policy-sidebar">
+                <h2>Chính sách</h2>
+                <nav>
+                    <a asp-action="Reservation">Chính sách đặt bàn</a>
+                    <a class="active" asp-action="Cancellation">Hủy / đổi lịch</a>
+                    <a asp-action="Privacy">Quyền riêng tư</a>
+                    <a asp-action="Terms">Điều khoản sử dụng</a>
+                </nav>
+            </aside>
+
+            <article class="policy-content">
+                <h2>1. Khi cần thay đổi lịch hẹn</h2>
+                <p>
+                    Nếu muốn đổi ngày, giờ hoặc số lượng khách, vui lòng
+                    sử dụng chức năng quản lý đặt bàn nếu hệ thống hỗ trợ,
+                    hoặc liên hệ trực tiếp với nhà hàng.
+                </p>
+                <p>
+                    Khi yêu cầu thay đổi được gửi đi, khách hàng nên kiểm tra
+                    trạng thái cập nhật và không mặc định rằng thay đổi đã
+                    được chấp thuận cho đến khi có xác nhận.
+                </p>
+
+                <h2>2. Khi cần hủy đặt bàn</h2>
+                <p>
+                    Vui lòng thông báo cho nhà hàng ngay khi biết mình không
+                    thể đến theo lịch đã đặt. Hãy cung cấp thông tin cần thiết
+                    để nhân viên xác định đúng yêu cầu đặt bàn.
+                </p>
+
+                <h2>3. Trường hợp không thể đến đúng giờ</h2>
+                <p>
+                    Nếu dự kiến đến muộn, khách hàng nên chủ động liên hệ
+                    nhà hàng để thông báo và hỏi về khả năng tiếp nhận.
+                    Việc giữ bàn hoặc sắp xếp lại chỗ ngồi tùy thuộc vào
+                    tình trạng phục vụ thực tế.
+                </p>
+
+                <h2>4. Xác nhận yêu cầu</h2>
+                <p>
+                    Khách hàng nên lưu lại thông báo hoặc kiểm tra trạng thái
+                    đặt bàn sau khi gửi yêu cầu hủy hay thay đổi. Nếu chưa
+                    nhận được thông tin rõ ràng, hãy liên hệ nhà hàng để xác minh.
+                </p>
+
+                <h2>5. Phí hủy và tiền đặt cọc</h2>
+                <p>
+                    Website hiện chưa công bố mức phí hủy hoặc quy định tiền
+                    đặt cọc cụ thể trong nội dung chính sách này. Mọi điều kiện
+                    bổ sung, nếu được áp dụng, cần được thông báo minh bạch
+                    cho khách hàng trước khi họ đồng ý.
+                </p>
+
+                <a class="policy-back-link" asp-action="Index">
+                    <i class="bi bi-arrow-left"></i> Tất cả chính sách
+                </a>
+            </article>
+        </div>
+    </div>
+</section>

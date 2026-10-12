@@ -1,0 +1,89 @@
+﻿@{
+    ViewData["Title"] = "Chính sách đặt bàn";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/policies.css" asp-append-version="true" />
+}
+
+<section class="policy-page">
+    <div class="container">
+        <div class="policy-hero">
+            <p class="policy-eyebrow">RESERVATION POLICY</p>
+            <h1>Chính sách đặt bàn</h1>
+            <p>
+                Để quá trình tiếp nhận và xác nhận lịch hẹn diễn ra thuận tiện,
+                vui lòng tham khảo các hướng dẫn dưới đây.
+            </p>
+        </div>
+
+        <div class="policy-layout">
+            <aside class="policy-sidebar">
+                <h2>Chính sách</h2>
+                <nav>
+                    <a class="active" asp-action="Reservation">Chính sách đặt bàn</a>
+                    <a asp-action="Cancellation">Hủy / đổi lịch</a>
+                    <a asp-action="Privacy">Quyền riêng tư</a>
+                    <a asp-action="Terms">Điều khoản sử dụng</a>
+                </nav>
+            </aside>
+
+            <article class="policy-content">
+                <h2>1. Cách đặt bàn</h2>
+                <p>
+                    Khách hàng có thể truy cập chức năng Đặt bàn trên website
+                    TRÈS BOND để gửi yêu cầu đặt chỗ. Vui lòng cung cấp thông
+                    tin chính xác theo các trường được yêu cầu trên biểu mẫu.
+                </p>
+                <ul>
+                    <li>Họ tên và thông tin liên hệ của người đặt bàn.</li>
+                    <li>Ngày, giờ dự kiến đến nhà hàng.</li>
+                    <li>Số lượng khách và các yêu cầu bổ sung nếu có.</li>
+                </ul>
+
+                <h2>2. Tiếp nhận và xác nhận</h2>
+                <p>
+                    Việc gửi biểu mẫu là yêu cầu đặt bàn, không mặc nhiên đồng
+                    nghĩa với việc bàn đã được xác nhận. Khách hàng nên kiểm tra
+                    trạng thái đặt bàn trên hệ thống hoặc thông tin xác nhận từ
+                    nhà hàng trước khi đến.
+                </p>
+                <p>
+                    Khả năng phục vụ phụ thuộc vào tình trạng bàn và việc xác
+                    nhận của nhà hàng tại thời điểm tiếp nhận yêu cầu.
+                </p>
+
+                <h2>3. Thông tin đặt bàn</h2>
+                <p>
+                    Khách hàng có trách nhiệm kiểm tra thông tin ngày, giờ,
+                    số lượng khách và thông tin liên hệ trước khi gửi yêu cầu.
+                    Nếu phát hiện sai sót, vui lòng liên hệ nhà hàng để được hỗ trợ.
+                </p>
+
+                <h2>4. Yêu cầu đặc biệt</h2>
+                <p>
+                    Bạn có thể ghi chú các yêu cầu liên quan đến chỗ ngồi,
+                    dịp kỷ niệm hoặc nhu cầu ăn uống trong phần ghi chú nếu
+                    biểu mẫu hỗ trợ. Nhà hàng sẽ xem xét theo khả năng phục vụ.
+                </p>
+
+                <h2>5. Thông tin và hỗ trợ</h2>
+                <p>
+                    Nếu cần hỗ trợ về yêu cầu đặt bàn, vui lòng truy cập trang
+                    <a asp-controller="Home" asp-action="Contact">Liên hệ</a>.
+                </p>
+
+                <div class="policy-note">
+                    Chính sách này không quy định tiền cọc, phí đặt bàn hoặc
+                    thời gian giữ chỗ cố định. Nếu nhà hàng áp dụng các điều kiện
+                    đó, thông tin cần được công bố rõ ràng trước khi khách hàng
+                    xác nhận đặt bàn.
+                </div>
+
+                <a class="policy-back-link" asp-action="Index">
+                    <i class="bi bi-arrow-left"></i> Tất cả chính sách
+                </a>
+            </article>
+        </div>
+    </div>
+</section>

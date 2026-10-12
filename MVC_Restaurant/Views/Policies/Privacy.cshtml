@@ -1,0 +1,115 @@
+﻿@{
+    ViewData["Title"] = "Chính sách quyền riêng tư";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/policies.css" asp-append-version="true" />
+}
+
+<section class="policy-page">
+    <div class="container">
+        <div class="policy-hero">
+            <p class="policy-eyebrow">PRIVACY POLICY</p>
+            <h1>Chính sách quyền riêng tư</h1>
+            <p>
+                TRÈS BOND hướng đến việc sử dụng thông tin khách hàng
+                minh bạch và có trách nhiệm khi cung cấp dịch vụ.
+            </p>
+        </div>
+
+        <div class="policy-layout">
+            <aside class="policy-sidebar">
+                <h2>Chính sách</h2>
+                <nav>
+                    <a asp-action="Reservation">Chính sách đặt bàn</a>
+                    <a asp-action="Cancellation">Hủy / đổi lịch</a>
+                    <a class="active" asp-action="Privacy">Quyền riêng tư</a>
+                    <a asp-action="Terms">Điều khoản sử dụng</a>
+                </nav>
+            </aside>
+
+            <article class="policy-content">
+                <h2>1. Phạm vi áp dụng</h2>
+                <p>
+                    Chính sách này áp dụng cho thông tin được cung cấp khi
+                    khách hàng truy cập website, đăng ký tài khoản, đăng nhập,
+                    gửi yêu cầu đặt bàn hoặc liên hệ với TRÈS BOND.
+                </p>
+
+                <h2>2. Thông tin có thể được thu thập</h2>
+                <p>Tùy theo chức năng khách hàng sử dụng, thông tin có thể bao gồm:</p>
+                <ul>
+                    <li>Họ tên, địa chỉ email và số điện thoại.</li>
+                    <li>Thông tin đặt bàn như ngày, giờ và số lượng khách.</li>
+                    <li>Nội dung khách hàng gửi qua biểu mẫu liên hệ.</li>
+                    <li>Thông tin kỹ thuật cần thiết để vận hành và bảo vệ website.</li>
+                </ul>
+
+                <h2>3. Mục đích sử dụng</h2>
+                <p>Thông tin có thể được sử dụng để:</p>
+                <ul>
+                    <li>Tạo và quản lý tài khoản khách hàng.</li>
+                    <li>Tiếp nhận, xác nhận và quản lý yêu cầu đặt bàn.</li>
+                    <li>Phản hồi câu hỏi hoặc hỗ trợ khách hàng.</li>
+                    <li>Bảo vệ hệ thống, phát hiện hành vi lạm dụng và xử lý sự cố.</li>
+                    <li>Thực hiện nghĩa vụ pháp lý áp dụng khi cần thiết.</li>
+                </ul>
+
+                <h2>4. Chia sẻ thông tin</h2>
+                <p>
+                    Thông tin chỉ nên được truy cập hoặc chia sẻ trong phạm vi
+                    cần thiết cho mục đích cung cấp dịch vụ, vận hành hệ thống
+                    hoặc đáp ứng nghĩa vụ pháp lý phù hợp. Việc chia sẻ với
+                    bên cung cấp dịch vụ phải được xem xét theo mục đích và
+                    cơ sở pháp lý áp dụng.
+                </p>
+
+                <h2>5. Bảo vệ thông tin</h2>
+                <p>
+                    TRÈS BOND hướng đến việc áp dụng các biện pháp kỹ thuật
+                    và tổ chức phù hợp để hạn chế truy cập trái phép, mất mát
+                    hoặc sử dụng thông tin không đúng mục đích. Không có
+                    phương thức truyền tải hay lưu trữ nào có thể được bảo
+                    đảm an toàn tuyệt đối.
+                </p>
+
+                <h2>6. Lưu trữ và quyền của khách hàng</h2>
+                <p>
+                    Thời gian lưu trữ và việc xử lý yêu cầu truy cập, chỉnh sửa
+                    hoặc xóa thông tin cần tuân thủ quy định pháp luật áp dụng
+                    và yêu cầu cần thiết cho việc cung cấp dịch vụ.
+                </p>
+                <p>
+                    Khách hàng có thể liên hệ nhà hàng để hỏi về thông tin
+                    cá nhân hoặc gửi yêu cầu liên quan đến dữ liệu của mình.
+                    Việc xử lý yêu cầu sẽ được xem xét theo quy định hiện hành.
+                </p>
+
+                <h2>7. Cookie và công nghệ lưu trữ trên trình duyệt</h2>
+                <p>
+                    Website có thể sử dụng bộ nhớ trình duyệt để lưu tùy chọn
+                    giao diện sáng/tối. Các chức năng khác có thể sử dụng
+                    cookie hoặc công nghệ tương tự nếu được triển khai.
+                </p>
+
+                <h2>8. Liên hệ về quyền riêng tư</h2>
+                <p>
+                    Nếu có câu hỏi liên quan đến thông tin cá nhân, vui lòng
+                    truy cập trang <a asp-controller="Home" asp-action="Contact">Liên hệ</a>.
+                </p>
+
+                <div class="policy-note">
+                    Trước khi đưa website vào sử dụng thực tế, cần rà soát
+                    chính sách này theo dữ liệu thực sự được thu thập, thời
+                    gian lưu trữ, nhà cung cấp dịch vụ và quy định pháp luật
+                    hiện hành. Đây là nội dung mẫu, không thay thế việc rà
+                    soát pháp lý.
+                </div>
+
+                <a class="policy-back-link" asp-action="Index">
+                    <i class="bi bi-arrow-left"></i> Tất cả chính sách
+                </a>
+            </article>
+        </div>
+    </div>
+</section>
