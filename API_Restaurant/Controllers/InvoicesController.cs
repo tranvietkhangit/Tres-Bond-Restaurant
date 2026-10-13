@@ -14,10 +14,162 @@ namespace API_Restaurant.Controllers
     public class InvoicesController : ControllerBase
     {
         private readonly RestaurantDbContext _context;
+        private readonly API_Restaurant.Services.InvoiceReceiptService _receipt;
 
-        public InvoicesController(RestaurantDbContext context)
+        public InvoicesController(RestaurantDbContext context,
+            API_Restaurant.Services.InvoiceReceiptService receipt)
         {
             _context = context;
+            _receipt = receipt;
+        }
+
+        // Thao tác thủ công khi SMTP lỗi hoặc khách cần gửi lại.
+        // Chỉ gửi biên nhận của hóa đơn đã thanh toán.
+        [HttpPost("SendReceipt/{invoiceId:int}")]
+        [Authorize(Roles = "Admin,Receptionist")]
+        public async Task<IActionResult> SendReceipt(int invoiceId)
+        {
+            var paid = await _context.Invoices.AsNoTracking()
+                .AnyAsync(i => i.Id == invoiceId && i.PaymentStatus == "Paid");
+            if (!paid) return Conflict(new { message = "Hóa đơn chưa được thanh toán." });
+            var sent = await _receipt.SendPaidReceiptAsync(invoiceId);
+            return sent ? Ok(new { message = "Đã gửi biên nhận tới email khách hàng." })
+                : StatusCode(502, new { message = "Không gửi được biên nhận. Kiểm tra email liên hệ và cấu hình SMTP." });
+        }
+
+        // Read-only checkout preview. Deposit is counted only after PayOS confirmation.
+        [HttpGet("PreviewCheckout/{diningSessionId:int}")]
+        [Authorize(Roles = "Admin,Receptionist")]
+        public async Task<IActionResult> PreviewCheckout(int diningSessionId)
+        {
+            var session = await _context.DiningSessions.AsNoTracking()
+                .FirstOrDefaultAsync(s => s.Id == diningSessionId);
+            if (session == null) return NotFound(new { message = "Không tìm thấy phiên dùng bữa." });
+
+            var served = await _context.Orders.AsNoTracking()
+                .Where(o => o.DiningSessionId == diningSessionId && o.Status == "Served")
+                .SelectMany(o => o.OrderDetails.Select(d => new {
+                    d.MenuId,
+                    Name = d.Menu != null ? d.Menu.Name : "Món ăn",
+                    d.Quantity,
+                    d.UnitPrice,
+                    Total = d.Quantity * d.UnitPrice
+                })).ToListAsync();
+            var unfinished = await _context.Orders.AsNoTracking()
+                .CountAsync(o => o.DiningSessionId == diningSessionId &&
+                    (o.Status == "Pending" || o.Status == "Preparing"));
+            var subtotal = served.Sum(x => x.Total);
+            var deposit = session.ReservationId.HasValue
+                ? await _context.PaymentTransactions.AsNoTracking()
+                    .Where(t => t.ReservationId == session.ReservationId &&
+                        t.TransactionType == "Payment" && t.Status == "Succeeded")
+                    .SumAsync(t => (decimal?)t.Amount) ?? 0m
+                : 0m;
+            var invoice = await _context.Invoices.AsNoTracking()
+                .Where(i => i.DiningSessionId == diningSessionId)
+                .Select(i => new { i.Id, i.PaymentStatus, i.PaymentMethod })
+                .FirstOrDefaultAsync();
+            return Ok(new
+            {
+                diningSessionId,
+                session.ReservationId,
+                session.Status,
+                items = served,
+                subtotal,
+                depositApplied = Math.Min(subtotal, deposit),
+                amountDue = Math.Max(0m, subtotal - deposit),
+                unusedDeposit = Math.Max(0m, deposit - subtotal),
+                unfinishedOrders = unfinished,
+                invoice
+            });
+        }
+
+        // Reception cash checkout: compute due on the server and finalize atomically.
+        // Does not accept an amount from the browser.
+        [HttpPost("CheckoutCash/{diningSessionId:int}")]
+        [Authorize(Roles = "Admin,Receptionist")]
+        public async Task<IActionResult> CheckoutCash(int diningSessionId)
+        {
+            await using var tx = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+            var session = await _context.DiningSessions.FirstOrDefaultAsync(s => s.Id == diningSessionId);
+            if (session == null) return NotFound(new { message = "Không tìm thấy phiên dùng bữa." });
+            if (session.Status != "Active") return Conflict(new { message = "Phiên dùng bữa không còn hoạt động." });
+            if (await _context.Invoices.AnyAsync(i => i.DiningSessionId == diningSessionId))
+                return Conflict(new { message = "Phiên dùng bữa đã có hóa đơn. Vui lòng đối soát." });
+
+            var orders = await _context.Orders.Include(o => o.OrderDetails)
+                .ThenInclude(d => d.Menu).Where(o => o.DiningSessionId == diningSessionId).ToListAsync();
+            if (orders.Any(o => o.Status == "Pending" || o.Status == "Preparing"))
+                return Conflict(new { message = "Vẫn còn món chưa phục vụ hoặc hủy." });
+            var details = orders.Where(o => o.Status == "Served")
+                .SelectMany(o => o.OrderDetails).ToList();
+            if (details.Count == 0) return BadRequest(new { message = "Chưa có món đã phục vụ." });
+            var subtotal = details.Sum(d => d.Quantity * d.UnitPrice);
+            var deposit = session.ReservationId.HasValue
+                ? await _context.PaymentTransactions.Where(p => p.ReservationId == session.ReservationId &&
+                    p.TransactionType == "Payment" && p.Status == "Succeeded")
+                    .SumAsync(p => (decimal?)p.Amount) ?? 0m : 0m;
+            if (deposit > subtotal)
+                return Conflict(new { message = "Tiền cọc lớn hơn tiền món; cần đối soát hoàn cọc trước khi kết thúc." });
+            var due = subtotal - deposit;
+            var now = DateTime.UtcNow;
+            var invoice = new Invoice
+            {
+                DiningSessionId = diningSessionId,
+                CreatedAt = now,
+                Subtotal = subtotal,
+                PaymentStatus = "Paid",
+                PaymentMethod = "Cash",
+                PaidAt = now,
+                InvoiceDetails = details.Select(d => new InvoiceDetail
+                {
+                    OrderDetailId = d.Id,
+                    MenuName = d.Menu?.Name ?? "Món ăn",
+                    Quantity = d.Quantity,
+                    UnitPrice = d.UnitPrice,
+                    Subtotal = d.Quantity * d.UnitPrice
+                }).ToList()
+            };
+            _context.Invoices.Add(invoice);
+            await _context.SaveChangesAsync();
+            if (due > 0) _context.PaymentTransactions.Add(new PaymentTransaction
+            {
+                InvoiceId = invoice.Id,
+                TransactionType = "Payment",
+                PaymentMethod = "Cash",
+                Amount = due,
+                Status = "Succeeded",
+                CreatedAt = now,
+                CompletedAt = now,
+                Notes = "Thanh toán tiền mặt cuối bữa (đã trừ cọc)."
+            });
+            session.Status = "Completed";
+            session.EndedAt = now;
+            var table = await _context.RestaurantTables.FirstOrDefaultAsync(t => t.Id == session.RestaurantTableId);
+            if (table != null)
+            {
+                var other = await _context.DiningSessions.AnyAsync(x => x.RestaurantTableId == table.Id && x.Id != session.Id && x.Status == "Active");
+                var upcoming = await _context.Reservations.AnyAsync(r => r.RestaurantTableId == table.Id &&
+                    r.ReservationDateTime > DateTime.Now && (r.Status == "Pending" || r.Status == "Confirmed"));
+                table.Status = other ? "Occupied" : upcoming ? "Reserved" : "Available";
+            }
+            if (session.ReservationId.HasValue)
+            {
+                var reservation = await _context.Reservations.FirstOrDefaultAsync(r => r.Id == session.ReservationId.Value);
+                if (reservation != null) reservation.Status = "Completed";
+            }
+            await _context.SaveChangesAsync();
+            await tx.CommitAsync();
+            var receiptSent = await _receipt.SendPaidReceiptAsync(invoice.Id);
+            return Ok(new
+            {
+                receiptSent,
+                message = "Đã thu tiền mặt và kết thúc phiên dùng bữa.",
+                invoiceId = invoice.Id,
+                subtotal,
+                depositApplied = deposit,
+                amountCollected = due
+            });
         }
 
         // GET: api/Invoices/GetInvoiceById/1
@@ -327,64 +479,131 @@ namespace API_Restaurant.Controllers
             {
                 return BadRequest(new
                 {
-                    message = "ID hóa đơn không hợp lệ"
+                    message = "ID hóa đơn không hợp lệ."
                 });
             }
 
-            if (string.IsNullOrWhiteSpace(request.PaymentMethod))
+            if (request == null ||
+                string.IsNullOrWhiteSpace(request.PaymentMethod))
             {
                 return BadRequest(new
                 {
-                    message = "Vui lòng chọn phương thức thanh toán"
+                    message = "Vui lòng chọn phương thức thanh toán."
                 });
             }
 
             var paymentMethod = request.PaymentMethod.Trim();
 
-            if (paymentMethod != "Cash" &&
-                paymentMethod != "BankTransfer")
+            // Chuyển khoản phải được xác minh qua PayOS webhook.
+            if (paymentMethod == "BankTransfer")
             {
                 return BadRequest(new
                 {
                     message =
-                        "Phương thức thanh toán chỉ được là Cash hoặc BankTransfer"
+                        "Chuyển khoản phải được xác minh qua PayOS. " +
+                        "Vui lòng sử dụng API CreateInvoicePayment."
                 });
             }
 
-            var invoice = await _context.Invoices
-                .FirstOrDefaultAsync(i => i.Id == id);
-
-            if (invoice == null)
+            if (paymentMethod != "Cash")
             {
-                return NotFound(new
+                return BadRequest(new
                 {
-                    message = "Không tìm thấy hóa đơn"
+                    message =
+                        "Phương thức thanh toán chỉ được là Cash hoặc BankTransfer."
                 });
             }
 
-            if (invoice.PaymentStatus != "Unpaid")
+            await using var transaction =
+                await _context.Database.BeginTransactionAsync(
+                    IsolationLevel.Serializable);
+
+            try
             {
+                var invoice = await _context.Invoices
+                    .FirstOrDefaultAsync(i => i.Id == id);
+
+                if (invoice == null)
+                {
+                    await transaction.RollbackAsync();
+
+                    return NotFound(new
+                    {
+                        message = "Không tìm thấy hóa đơn."
+                    });
+                }
+
+                if (invoice.PaymentStatus != "Unpaid")
+                {
+                    await transaction.RollbackAsync();
+
+                    return Conflict(new
+                    {
+                        message =
+                            "Hóa đơn không ở trạng thái chưa thanh toán."
+                    });
+                }
+
+                if (invoice.Subtotal <= 0)
+                {
+                    await transaction.RollbackAsync();
+
+                    return BadRequest(new
+                    {
+                        message = "Số tiền hóa đơn không hợp lệ."
+                    });
+                }
+
+                var now = DateTime.UtcNow;
+
+                var paymentTransaction = new PaymentTransaction
+                {
+                    InvoiceId = invoice.Id,
+                    TransactionType = "Payment",
+                    PaymentMethod = "Cash",
+                    Amount = invoice.Subtotal,
+                    Status = "Succeeded",
+                    Notes = "Thanh toán tiền mặt tại nhà hàng.",
+                    CreatedAt = now,
+                    CompletedAt = now
+                };
+
+                invoice.PaymentStatus = "Paid";
+                invoice.PaymentMethod = "Cash";
+                invoice.PaidAt = now;
+
+                _context.PaymentTransactions.Add(paymentTransaction);
+
+                await _context.SaveChangesAsync();
+                await transaction.CommitAsync();
+
+                return Ok(new
+                {
+                    message = "Ghi nhận thanh toán tiền mặt thành công.",
+                    invoiceId = invoice.Id,
+                    transactionId = paymentTransaction.Id,
+                    amount = paymentTransaction.Amount,
+                    invoice.PaymentStatus,
+                    invoice.PaymentMethod,
+                    invoice.PaidAt
+                });
+            }
+            catch (DbUpdateException)
+            {
+                await transaction.RollbackAsync();
+
                 return Conflict(new
                 {
                     message =
-                        "Hóa đơn không ở trạng thái chưa thanh toán"
+                        "Không thể ghi nhận thanh toán. " +
+                        "Vui lòng kiểm tra trạng thái hóa đơn."
                 });
             }
-            invoice.PaymentStatus = "Paid";
-            invoice.PaymentMethod = paymentMethod;
-            invoice.PaidAt = DateTime.UtcNow;
-
-            await _context.SaveChangesAsync();
-
-            return Ok(new
+            catch
             {
-                message = "Ghi nhận thanh toán hóa đơn thành công",
-                invoiceId = invoice.Id,
-                invoice.Subtotal,
-                invoice.PaymentStatus,
-                invoice.PaymentMethod,
-                invoice.PaidAt
-            });
+                await transaction.RollbackAsync();
+                throw;
+            }
         }
     }
 

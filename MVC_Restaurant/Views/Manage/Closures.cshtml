@@ -1,0 +1,71 @@
+﻿@model MVC_Restaurant.Models.Manage.ClosuresViewModel
+
+@{
+    ViewData["Title"] = "Ngày nghỉ của nhà hàng";
+    ViewData["PageTitle"] = "Ngày nghỉ của nhà hàng";
+    var min = DateTime.Today.ToString("yyyy-MM-dd");
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/manage.css" asp-append-version="true" />
+}
+
+<div class="manage-page">
+    <partial name="_ManageNav" />
+
+    <p class="manage-note">
+        Khách không thể đặt bàn vào ngày nghỉ. Lượt đặt đã có trước đó
+        không bị hủy tự động; API sẽ báo nếu ngày đó đang có lượt đặt cần xử lý.
+    </p>
+
+    <form asp-action="ClosureCreate" method="post" class="manage-filter">
+        @Html.AntiForgeryToken()
+        <label>
+            Ngày nghỉ
+            <input type="date" name="date" min="@min" required />
+        </label>
+        <label class="manage-grow">
+            Lý do (không bắt buộc)
+            <input type="text" name="reason" maxlength="250" placeholder="Ví dụ: Nghỉ lễ, bảo trì" />
+        </label>
+        <button type="submit" class="manage-btn manage-btn-primary">+ Thêm ngày nghỉ</button>
+    </form>
+
+    @if (Model.Error != null)
+    {
+        <div class="manage-alert manage-alert-error" role="alert">@Model.Error</div>
+    }
+    else if (Model.Items.Count == 0)
+    {
+        <div class="manage-empty">Chưa có ngày nghỉ sắp tới.</div>
+    }
+    else
+    {
+        <div class="manage-table-wrap">
+            <table class="manage-table">
+                <thead>
+                    <tr><th>Ngày</th><th>Lý do</th><th>Thao tác</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in Model.Items)
+                    {
+                        var dateText = c.ClosureDate.ToString("dd/MM/yyyy");
+
+                        <tr>
+                            <td><strong>@dateText</strong></td>
+                            <td>@(string.IsNullOrWhiteSpace(c.Reason) ? "—" : c.Reason)</td>
+                            <td>
+                                <form asp-action="ClosureDelete" method="post"
+                                      onsubmit="return confirm('Xóa ngày nghỉ @dateText?');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@c.Id" />
+                                    <button class="manage-btn manage-btn-sm manage-btn-danger">Xóa</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

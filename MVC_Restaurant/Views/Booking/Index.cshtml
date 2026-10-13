@@ -1,0 +1,479 @@
+﻿@model List<MVC_Restaurant.Models.Booking.FloorPlanTableViewModel>
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Đặt bàn | TRÈS BOND";
+
+    var tables = (Model ??
+        new List<MVC_Restaurant.Models.Booking.FloorPlanTableViewModel>())
+        .Where(t => !string.IsNullOrWhiteSpace(t.TableName))
+        .OrderBy(t => t.TableName)
+        .ToList();
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/booking.css"
+          asp-append-version="true" />
+    <link rel="stylesheet"
+          href="~/css/booking-payment.css"
+          asp-append-version="true" />
+}
+
+<div class="booking-page booking-v2"
+     id="bookingPage"
+     data-authenticated="@(User.Identity?.IsAuthenticated == true ? "true" : "false")"
+     data-customer="@(User.IsInRole("Customer") ? "true" : "false")"
+     data-login-url="@Url.Action("Login", "Account", new { returnUrl = Url.Action("Index", "Booking") })"
+     data-availability-url="@Url.Action("Availability", "Booking")"
+     data-details-url="@Url.Action("Details", "Booking")">
+
+    @Html.AntiForgeryToken()
+
+    <!-- HEADER -->
+    <header class="booking-heading">
+
+        <span class="booking-eyebrow">
+            TRÈS BOND · RESTAURANT
+        </span>
+
+        <h1>Đặt bàn tại TRÈS BOND</h1>
+
+        <p>
+            Một không gian tinh tế cho những
+            khoảnh khắc đáng nhớ.
+        </p>
+
+    </header>
+
+    @if (ViewBag.ApiError != null)
+    {
+        <div class="booking-error" role="alert">
+            @ViewBag.ApiError
+        </div>
+    }
+
+    @if (TempData["BookingError"] is string bookingError)
+    {
+        <div class="booking-error" role="alert">
+            @bookingError
+        </div>
+    }
+
+    <!-- BOOKING FILTER -->
+    <section class="booking-filter">
+
+        <div class="filter-item">
+            <label for="bookingDate">
+                Ngày dùng bữa
+            </label>
+
+            <input type="date"
+                   id="bookingDate"
+                   required />
+        </div>
+
+        <div class="filter-item">
+            <label for="dinnerSlot">
+                Khung giờ
+            </label>
+
+            <select id="dinnerSlot">
+                <option value="1">
+                    Early Dinner · 17:30–19:00
+                </option>
+
+                <option value="2">
+                    Main Dinner · 19:00–20:30
+                </option>
+
+                <option value="3">
+                    Late Dinner · 20:30–22:00
+                </option>
+            </select>
+        </div>
+
+        <div class="filter-item">
+            <label for="guestCount">
+                Số khách
+            </label>
+
+            <select id="guestCount">
+                @for (int i = 1; i <= 6; i++)
+                {
+                    <option value="@i">
+                        @i người
+                    </option>
+                }
+            </select>
+        </div>
+
+    </section>
+
+    <div class="booking-content">
+
+        <!-- FLOOR PLAN -->
+        <section class="floor-plan-section">
+
+            <div class="floor-plan-header">
+
+                <div>
+                    <span class="booking-eyebrow">
+                        EXPLORE OUR SPACE
+                    </span>
+
+                    <h2>Sơ đồ nhà hàng TRÈS BOND</h2>
+                </div>
+
+                <span class="floor-plan-note">
+                    Chạm vào bàn để lựa chọn
+                </span>
+
+            </div>
+
+            <div class="floor-plan-scroll">
+
+                <div class="floor-plan"
+                     id="floorPlan"
+                     aria-label="Sơ đồ 15 bàn TRÈS BOND">
+
+                    <!-- KHUNG SÀN -->
+                    <div class="plan-inner-border"
+                         aria-hidden="true"></div>
+
+                    <!-- CỬA KÍNH BÊN TRÁI -->
+                    <div class="plan-window"
+                         aria-hidden="true"></div>
+
+                    <!-- ĐÈN TRANG TRÍ -->
+                    <div class="plan-lights"
+                         aria-hidden="true"></div>
+
+                    <!-- KHU ĂN PHỤ -->
+                    <div class="secondary-dining"
+                         aria-hidden="true"></div>
+
+                    <span class="plan-label label-secondary">
+                        KHU VỰC BÀN ĂN PHỤ
+                    </span>
+
+                    <!-- VÁCH PHÂN KHU -->
+                    <!-- Để trống bên phải cho lối đi -->
+                    <div class="secondary-divider"
+                         aria-hidden="true"></div>
+
+                    <div class="divider-plants"
+                         aria-hidden="true">
+                        @for (int i = 0; i < 12; i++)
+                        {
+                            <span></span>
+                        }
+                    </div>
+
+                    <!-- TƯỜNG LOGO -->
+                    <div class="brand-wall"
+                         aria-hidden="true">
+
+                        <div class="brand-monogram">
+                            TB
+                        </div>
+
+                        <strong>TRÈS BOND</strong>
+
+                        <small>MORE THAN A STAY</small>
+
+                    </div>
+
+                    <!-- SOFA DƯỚI TƯỜNG LOGO -->
+                    <div class="brand-sofa"
+                         aria-hidden="true"></div>
+
+                    <!-- SOFA XANH T08 - T10 -->
+                    <div class="left-sofa"
+                         aria-hidden="true">
+
+                        <div class="sofa-back"></div>
+
+                        <div class="sofa-cushions">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+
+                        <div class="sofa-arm sofa-arm-top"></div>
+
+                        <div class="sofa-arm sofa-arm-bottom"></div>
+
+                    </div>
+
+                    <!-- KHU ĂN CHÍNH -->
+                    <span class="plan-label label-main">
+                        KHU VỰC BÀN ĂN CHÍNH
+                    </span>
+
+                    <!-- QUẦY BAR CHỮ U -->
+                    <div class="bar-area" aria-hidden="true">
+
+                        <div class="bar-counter">
+                            <div class="bar-inner">
+                                <strong>QUẦY BAR</strong>
+                                <small>WINE · COCKTAILS</small>
+                            </div>
+                        </div>
+
+                        <div class="bar-stools">
+                            @for (int i = 0; i < 9; i++)
+                            {
+                                <span class="bar-chair">
+                                    <i class="bar-chair-seat"></i>
+                                </span>
+                            }
+                        </div>
+
+                        <div class="bar-bottles">
+                            @for (int i = 0; i < 5; i++)
+                            {
+                                <i></i>
+                            }
+                        </div>
+
+                    </div>
+
+                    <!-- BIỂN CHỈ DẪN BẾP -->
+                    <!-- Không tạo cửa hay cung nét đứt -->
+                    <div class="kitchen-access">
+                        <span>LỐI VÀO BẾP →</span>
+                    </div>
+
+                    <!-- LỄ TÂN -->
+                    <div class="reception">
+                        <span>LỄ TÂN</span>
+                    </div>
+
+                    <!-- WC -->
+                    <div class="wc-direction">
+                        WC KHÁCH →
+                    </div>
+
+                    <!-- TƯỜNG CỬA CHÍNH -->
+                    <div class="entrance-wall entrance-wall-left"
+                         aria-hidden="true"></div>
+
+                    <div class="entrance-wall entrance-wall-right"
+                         aria-hidden="true"></div>
+
+                    <!-- CỬA CHÍNH -->
+                    <div class="plan-entrance">
+                        <span>↑</span>
+                        <strong>CỬA CHÍNH</strong>
+                    </div>
+
+                    <!-- CÂY TRANG TRÍ -->
+                    <div class="plant plant-1"
+                         aria-hidden="true"></div>
+
+                    <div class="plant plant-2"
+                         aria-hidden="true"></div>
+
+                    <div class="plant plant-3"
+                         aria-hidden="true"></div>
+
+                    <div class="plant plant-4"
+                         aria-hidden="true"></div>
+
+                    <div class="plant plant-5"
+                         aria-hidden="true"></div>
+
+                    <div class="plant plant-6"
+                         aria-hidden="true"></div>
+
+                    <div class="plant plant-7"
+                         aria-hidden="true"></div>
+
+                    <div class="plant plant-8"
+                         aria-hidden="true"></div>
+
+                    <!-- ==================================
+                         15 BÀN TỪ DATABASE / API
+                    =================================== -->
+                    @foreach (var table in tables)
+                    {
+                        bool isCircle = string.Equals(
+                        table.Shape,
+                        "Circle",
+                        StringComparison.OrdinalIgnoreCase
+                        );
+
+                        string shapeClass = isCircle
+                        ? "circle-table"
+                        : "rectangle-table";
+
+                        string shapeValue = isCircle
+                        ? "Circle"
+                        : "Rectangle";
+
+                        string x = table.PositionX.ToString(
+                        CultureInfo.InvariantCulture
+                        );
+
+                        string y = table.PositionY.ToString(
+                        CultureInfo.InvariantCulture
+                        );
+
+                        int size = table.DisplaySize;
+
+                        <button type="button"
+                                class="floor-table @shapeClass"
+                                data-table-id="@table.Id"
+                                data-table-name="@table.TableName"
+                                data-capacity="@table.Capacity"
+                                data-shape="@shapeValue"
+                                style="left:@(x)%;
+                                                   top:@(y)%;
+                                                   --table-size:@(size)px;"
+                                aria-label="@table.TableName, @table.Capacity chỗ"
+                                aria-pressed="false">
+
+                            <span class="table-top-decoration"
+                                  aria-hidden="true"></span>
+
+                            <span class="table-name">
+                                @table.TableName
+                            </span>
+
+                            <span class="table-capacity">
+                                @table.Capacity chỗ
+                            </span>
+
+                        </button>
+                    }
+
+                    @if (tables.Count == 0)
+                    {
+                        <div class="empty-floor-plan">
+                            Chưa có dữ liệu bàn từ API.
+                        </div>
+                    }
+
+                </div>
+
+            </div>
+
+            <!-- CHÚ THÍCH -->
+            <div class="floor-legend">
+
+                <span>
+                    <i class="legend-dot available"></i>
+                    Đủ sức chứa
+                </span>
+
+                <span>
+                    <i class="legend-dot selected"></i>
+                    Đang chọn
+                </span>
+
+                <span>
+                    <i class="legend-dot unsuitable"></i>
+                    Không đủ chỗ
+                </span>
+
+                <span>
+                    <i class="legend-dot booked"></i>
+                    Đã có người đặt
+                </span>
+
+            </div>
+
+            <p class="floor-hint">
+                Vị trí và sức chứa của bàn được lấy từ hệ thống.
+                Tình trạng bàn được kiểm tra lại khi bạn đặt chỗ.
+            </p>
+
+        </section>
+
+        <!-- ==================================
+             BOOKING SUMMARY
+        =================================== -->
+
+        <aside class="booking-summary">
+
+            <span class="booking-eyebrow">
+                YOUR RESERVATION
+            </span>
+
+            <h2>Thông tin đặt bàn</h2>
+
+            <div class="summary-row">
+                <span>Ngày</span>
+                <strong id="summaryDate">
+                    Chưa chọn
+                </strong>
+            </div>
+
+            <div class="summary-row">
+                <span>Khung giờ</span>
+                <strong id="summarySlot">
+                    Chưa chọn
+                </strong>
+            </div>
+
+            <div class="summary-row">
+                <span>Số khách</span>
+                <strong id="summaryGuests">
+                    1 người
+                </strong>
+            </div>
+
+            <div class="summary-row">
+                <span>Bàn đã chọn</span>
+                <strong id="summaryTable">
+                    Chưa chọn
+                </strong>
+            </div>
+
+            <div class="booking-notes">
+                <label for="specialRequests">
+                    Yêu cầu đặc biệt (không bắt buộc)
+                </label>
+                <textarea id="specialRequests"
+                          maxlength="500"
+                          placeholder="Ví dụ: kỷ niệm sinh nhật, cần ghế trẻ em..."></textarea>
+            </div>
+
+            <div id="selectionMessage"
+                 class="selection-message"
+                 aria-live="polite">
+
+                Hãy chọn vị trí bàn yêu thích.
+
+            </div>
+
+            <button type="button"
+                    id="continueBooking"
+                    class="continue-booking"
+                    disabled>
+
+                Tiếp tục đặt bàn →
+
+            </button>
+
+            <p class="booking-deposit-note">
+                Sau khi chọn "Tiếp tục đặt bàn", bạn điền thông tin liên hệ
+                rồi quét mã QR PayOS để đặt cọc. Bàn được giữ trong 10 phút.
+            </p>
+
+            <p class="booking-disclaimer">
+                Bàn chỉ được xác nhận sau khi PayOS xác nhận
+                khoản đặt cọc đã thanh toán thành công.
+            </p>
+
+        </aside>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <script src="~/js/booking.js"
+            asp-append-version="true"></script>
+}

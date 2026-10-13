@@ -1,0 +1,19 @@
+﻿@{
+    ViewData["Title"] = "Không đủ quyền truy cập";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/booking-payment.css" asp-append-version="true" />
+}
+
+<div class="pay-page pay-page-narrow">
+    <div class="pay-result">
+        <div class="pay-result-icon pay-result-icon-warn" aria-hidden="true">!</div>
+        <h1>Không đủ quyền truy cập</h1>
+        <p>Tài khoản của bạn không có quyền sử dụng chức năng này.</p>
+        <div class="pay-actions pay-actions-center">
+            <a class="pay-btn pay-btn-primary"
+               asp-controller="Home" asp-action="Index">Về trang chủ</a>
+        </div>
+    </div>
+</div>

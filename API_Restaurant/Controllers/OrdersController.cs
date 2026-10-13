@@ -144,9 +144,30 @@ namespace API_Restaurant.Controllers
             return Ok(orders);
         }
 
+        // Customer: only expose their own ACTIVE dining sessions.
+        [HttpGet("MyActiveSessions")]
+        [Authorize(Roles = "Customer")]
+        public async Task<IActionResult> MyActiveSessions()
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrWhiteSpace(userId)) return Unauthorized();
+            var sessions = await _context.DiningSessions.AsNoTracking()
+                .Where(s => s.UserId == userId && s.Status == "Active")
+                .OrderByDescending(s => s.StartedAt)
+                .Select(s => new {
+                    s.Id,
+                    s.RestaurantTableId,
+                    TableName = s.RestaurantTable != null ? s.RestaurantTable.TableName : "",
+                    s.StartedAt,
+                    s.Status
+                })
+                .ToListAsync();
+            return Ok(sessions);
+        }
+
         // POST: api/Orders/CreateOrder
         [HttpPost("CreateOrder")]
-        [Authorize(Roles = "Customer")]
+        [Authorize(Roles = "Customer,Admin,Receptionist")]
         public async Task<IActionResult> CreateOrder(
             [FromBody] CreateOrderRequest request)
         {
@@ -190,7 +211,7 @@ namespace API_Restaurant.Controllers
                 });
             }
 
-            if (session.UserId != userId)
+            if (User.IsInRole("Customer") && session.UserId != userId)
             {
                 return Forbid();
             }

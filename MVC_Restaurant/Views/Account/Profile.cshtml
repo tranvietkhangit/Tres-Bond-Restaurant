@@ -1,0 +1,44 @@
+﻿@{
+    ViewData["Title"] = "Hồ sơ cá nhân";
+}
+<section class="container py-5" style="max-width:850px">
+    <h1>Hồ sơ cá nhân</h1>
+    <p>Quản lý thông tin tài khoản TRÈS BOND.</p>
+    @if (TempData["ProfileSuccess"] != null)
+    {
+        <div class="alert alert-success">@TempData["ProfileSuccess"]</div>
+    }
+    @if (TempData["ProfileError"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ProfileError"]</div>
+    }
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card p-4 h-100">
+                <h2 class="h4">Đổi họ và tên</h2>
+                <form asp-action="ChangeFullName" method="post">
+                    @Html.AntiForgeryToken()
+                    <label for="fullName" class="form-label">Họ và tên</label>
+                    <input id="fullName" name="fullName" class="form-control mb-3" value="@User.Identity?.Name" required minlength="2" maxlength="100" autocomplete="name" />
+                    <button class="btn btn-primary" type="submit">Lưu họ tên</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card p-4 h-100">
+                <h2 class="h4">Đổi mật khẩu</h2>
+                <form asp-action="ChangePassword" method="post">
+                    @Html.AntiForgeryToken()
+                    <label for="currentPassword" class="form-label">Mật khẩu hiện tại</label>
+                    <input id="currentPassword" name="currentPassword" type="password" class="form-control mb-3" autocomplete="current-password" required />
+                    <label for="newPassword" class="form-label">Mật khẩu mới</label>
+                    <input id="newPassword" name="newPassword" type="password" class="form-control mb-3" autocomplete="new-password" required minlength="6" />
+                    <label for="confirmPassword" class="form-label">Nhập lại mật khẩu mới</label>
+                    <input id="confirmPassword" name="confirmPassword" type="password" class="form-control mb-3" autocomplete="new-password" required minlength="6" />
+                    <button class="btn btn-primary" type="submit">Đổi mật khẩu</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <a asp-controller="Booking" asp-action="MyReservations" class="btn btn-outline-secondary mt-4">Lịch sử đặt bàn</a>
+</section>

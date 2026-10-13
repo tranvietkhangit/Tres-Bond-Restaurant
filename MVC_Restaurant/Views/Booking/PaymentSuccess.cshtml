@@ -1,0 +1,37 @@
+﻿@model MVC_Restaurant.Models.Booking.CheckoutViewModel
+
+@{
+    ViewData["Title"] = "Đặt cọc thành công | TRÈS BOND";
+    var d = Model.Deposit;
+    var r = Model.Reservation;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/booking-payment.css" asp-append-version="true" />
+}
+
+<div class="tb-success-wrap">
+    <div class="tb-success-card">
+        <div class="tb-success-top"><span class="tb-success-brand">TRÈS BOND · RESERVATION</span><span class="tb-success-sparkle">✦</span></div>
+        <div class="tb-success-icon" aria-hidden="true"><i class="bi bi-check-lg"></i></div>
+        <div class="tb-success-eyebrow">THANH TOÁN HOÀN TẤT</div>
+        <h1>Hẹn gặp bạn tại TRÈS BOND!</h1>
+        <p class="tb-success-lead">Tiền cọc đã được ghi nhận và yêu cầu đặt bàn <strong>#@d.ReservationId</strong> đã xác nhận thành công. Cảm ơn bạn đã lựa chọn nhà hàng.</p>
+        <div class="tb-success-ticket">
+            <div class="tb-success-ticket-head"><span><i class="bi bi-bookmark-check"></i> PHIẾU XÁC NHẬN ĐẶT BÀN</span><strong>#@d.ReservationId</strong></div>
+            <div class="tb-success-details">
+                <div><span>Tiền cọc đã thanh toán</span><strong class="tb-success-money">@UiHelpers.Money(d.Amount)</strong></div>
+                @if (r != null)
+                {
+                    <div><span><i class="bi bi-calendar-event"></i> Ngày &amp; giờ</span><strong>@r.ReservationDateTime.ToString("dd/MM/yyyy · HH:mm")</strong></div>
+                    <div><span><i class="bi bi-grid"></i> Bàn đã chọn</span><strong>@(r.TableName ?? "—")</strong></div>
+                    <div><span><i class="bi bi-people"></i> Số khách</span><strong>@r.GuestCount người</strong></div>
+                    <div><span><i class="bi bi-person"></i> Người đặt</span><strong>@(r.ContactName ?? "—")</strong></div>
+                    <div><span><i class="bi bi-telephone"></i> Điện thoại</span><strong>@(r.ContactPhone ?? "—")</strong></div>
+                }
+            </div>
+        </div>
+        <p class="tb-success-note"><i class="bi bi-info-circle"></i> Vui lòng đến đúng giờ đã đặt. Nếu cần thay đổi lịch hẹn, hãy liên hệ nhà hàng trước giờ đến.</p>
+        <div class="tb-success-actions"><a class="tb-success-primary" asp-action="MyReservations"><i class="bi bi-calendar2-check"></i> Xem đặt bàn của tôi</a><a class="tb-success-secondary" asp-controller="Home" asp-action="Index"><i class="bi bi-house"></i> Về trang chủ</a></div>
+    </div>
+</div>

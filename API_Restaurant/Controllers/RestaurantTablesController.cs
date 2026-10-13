@@ -268,7 +268,8 @@ namespace API_Restaurant.Controllers
                 }
 
                 reservation.RestaurantTableId = table.Id;
-                table.Status = "Reserved";
+                // Khong danh dau Reserved tren ban vat ly cho lich dat tuong lai.
+                // Lich dat da duoc kiem tra theo ngay va DinnerSlotId.
 
                 await _context.SaveChangesAsync();
                 await transaction.CommitAsync();
@@ -396,6 +397,47 @@ namespace API_Restaurant.Controllers
 
             return NoContent();
         }
+        public sealed class BulkTableRow
+        {
+            public int Id { get; set; }
+            public int Capacity { get; set; }
+            public bool IsActive { get; set; }
+            public decimal? DepositAmount { get; set; }
+        }
+
+        // One transaction for all tables; no partial save.
+        [HttpPut("BulkUpdateTables")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> BulkUpdateTables([FromBody] List<BulkTableRow> changes)
+        {
+            if (changes == null || changes.Count == 0 || changes.Select(x => x.Id).Distinct().Count() != changes.Count ||
+                changes.Any(x => x.Id <= 0 || x.Capacity < 1 || x.Capacity > 12 ||
+                    (x.DepositAmount.HasValue && (x.DepositAmount < 1000 || x.DepositAmount > 100000000 ||
+                    x.DepositAmount != decimal.Truncate(x.DepositAmount.Value)))))
+                return BadRequest(new { message = "Dữ liệu bàn hoặc tiền cọc không hợp lệ (cọc tối thiểu 1.000đ)." });
+
+            await using var tx = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+            var ids = changes.Select(x => x.Id).ToList();
+            var tables = await _context.RestaurantTables.Where(x => ids.Contains(x.Id)).ToListAsync();
+            if (tables.Count != changes.Count) return NotFound(new { message = "Có bàn không tồn tại." });
+            foreach (var item in changes)
+            {
+                var table = tables.First(x => x.Id == item.Id);
+                var bookedGuests = await _context.Reservations
+                    .Where(r => r.RestaurantTableId == item.Id &&
+                        (r.Status == "Pending" || r.Status == "Confirmed" || r.Status == "CheckedIn"))
+                    .Select(r => r.GuestCount).ToListAsync();
+                if (bookedGuests.Any(n => n > item.Capacity))
+                    return Conflict(new { message = $"Không thể giảm sức chứa bàn {table.TableName} vì có lượt đặt vượt sức chứa." });
+                table.Capacity = item.Capacity;
+                table.IsActive = item.IsActive;
+                table.DepositAmount = item.DepositAmount;
+            }
+            await _context.SaveChangesAsync();
+            await tx.CommitAsync();
+            return Ok(new { message = "Đã lưu tất cả bàn." });
+        }
+
         // DELETE: api/RestaurantTables/DeleteTable/1
         [HttpDelete("DeleteTable/{id:int}")]
         [Authorize(Roles = "Admin")]
@@ -446,6 +488,125 @@ namespace API_Restaurant.Controllers
             await _context.SaveChangesAsync();
 
             return NoContent();
+        }
+        // GET: api/RestaurantTables/GetFloorPlan
+        [HttpGet("GetFloorPlan")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetFloorPlan()
+        {
+            var tables = await _context.RestaurantTables
+                .AsNoTracking()
+                .OrderBy(t => t.Id)
+                .Select(t => new
+                {
+                    t.Id,
+                    t.TableName,
+                    t.Capacity,
+                    t.PositionX,
+                    t.PositionY,
+                    t.Shape,
+                    t.DisplaySize
+                })
+                .ToListAsync();
+
+            return Ok(tables);
+        }
+
+        // PUT: api/RestaurantTables/UpdateFloorPlan
+        [HttpPut("UpdateFloorPlan")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> UpdateFloorPlan(
+            [FromBody] List<TableLayoutUpdateRequest> requests)
+        {
+            if (requests == null || requests.Count == 0)
+            {
+                return BadRequest(new
+                {
+                    message = "Danh sách bố cục bàn không được để trống"
+                });
+            }
+
+            if (requests.Select(x => x.TableId).Distinct().Count()
+                != requests.Count)
+            {
+                return BadRequest(new
+                {
+                    message = "Danh sách chứa bàn bị trùng"
+                });
+            }
+
+            foreach (var request in requests)
+            {
+                if (request.TableId <= 0)
+                {
+                    return BadRequest(new
+                    {
+                        message = "TableId phải lớn hơn 0"
+                    });
+                }
+
+                if (request.PositionX < 0 || request.PositionX > 100 ||
+                    request.PositionY < 0 || request.PositionY > 100)
+                {
+                    return BadRequest(new
+                    {
+                        message = "PositionX và PositionY phải nằm trong khoảng 0 đến 100",
+                        tableId = request.TableId
+                    });
+                }
+
+                if (request.Shape != "Circle" &&
+                    request.Shape != "Rectangle")
+                {
+                    return BadRequest(new
+                    {
+                        message = "Shape chỉ chấp nhận Circle hoặc Rectangle",
+                        tableId = request.TableId
+                    });
+                }
+
+                if (request.DisplaySize < 40 ||
+                    request.DisplaySize > 200)
+                {
+                    return BadRequest(new
+                    {
+                        message = "DisplaySize phải nằm trong khoảng 40 đến 200",
+                        tableId = request.TableId
+                    });
+                }
+            }
+
+            var tableIds = requests.Select(x => x.TableId).ToList();
+
+            var tables = await _context.RestaurantTables
+                .Where(t => tableIds.Contains(t.Id))
+                .ToListAsync();
+
+            if (tables.Count != requests.Count)
+            {
+                return BadRequest(new
+                {
+                    message = "Một hoặc nhiều bàn không tồn tại"
+                });
+            }
+
+            foreach (var request in requests)
+            {
+                var table = tables.First(t => t.Id == request.TableId);
+
+                table.PositionX = request.PositionX;
+                table.PositionY = request.PositionY;
+                table.Shape = request.Shape;
+                table.DisplaySize = request.DisplaySize;
+            }
+
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                message = "Lưu bố cục sơ đồ bàn thành công",
+                updatedCount = tables.Count
+            });
         }
     }
 

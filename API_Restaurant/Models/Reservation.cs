@@ -34,11 +34,23 @@ namespace API_Restaurant.Models
             ErrorMessage = "Yêu cầu đặc biệt không được vượt quá 500 ký tự")]
         public string? SpecialRequests { get; set; }
 
+        // Thông tin liên hệ khách nhập ở bước "Thông tin cá nhân"
+        // khi đặt bàn. Có thể khác tài khoản đăng nhập (đặt giúp người khác).
+        // Nullable để các lượt đặt cũ vẫn hợp lệ sau khi thêm cột.
+        [StringLength(100)]
+        public string? ContactName { get; set; }
+
+        [StringLength(20)]
+        public string? ContactPhone { get; set; }
+
+        [StringLength(256)]
+        public string? ContactEmail { get; set; }
+
         // Pending, Confirmed, Rejected, Cancelled,
-        // Completed, NoShow
+        // CheckedIn, Completed, NoShow
         [Required]
         [RegularExpression(
-            "^(Pending|Confirmed|Rejected|Cancelled|Completed|NoShow)$",
+            "^(Pending|Confirmed|Rejected|Cancelled|CheckedIn|Completed|NoShow)$",
             ErrorMessage = "Trạng thái đặt bàn không hợp lệ")]
         public string Status { get; set; } = "Pending";
 

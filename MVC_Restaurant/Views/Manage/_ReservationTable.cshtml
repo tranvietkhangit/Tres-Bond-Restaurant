@@ -1,0 +1,82 @@
+﻿@using MVC_Restaurant.Models.Manage
+@model (List<ManageReservationRow> Items, Dictionary<int, int> Sessions, string ReturnUrl)
+
+<div class="manage-table-wrap">
+    <table class="manage-table">
+        <thead>
+            <tr>
+                <th>Mã</th>
+                <th>Khách / liên hệ</th>
+                <th>Thời gian</th>
+                <th>Bàn</th>
+                <th>Số khách</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model.Items)
+            {
+                var name = !string.IsNullOrWhiteSpace(r.ContactName) ? r.ContactName : r.CustomerName;
+                var hasSession = Model.Sessions.TryGetValue(r.Id, out var sessionId);
+
+                <tr>
+                    <td>#@r.Id</td>
+                    <td>
+                        <strong>@(name ?? "—")</strong><br />
+                        @if (!string.IsNullOrWhiteSpace(r.ContactPhone))
+                        {
+                            <small><a href="tel:@r.ContactPhone">@r.ContactPhone</a></small>
+
+                            <br />
+                        }
+                        <small class="manage-muted">@(r.ContactEmail ?? r.CustomerEmail)</small>
+                        @if (!string.IsNullOrWhiteSpace(r.SpecialRequests))
+                        {
+                            <br />
+                            <small class="manage-muted">Ghi chú: @r.SpecialRequests</small>
+                        }
+                    </td>
+                    <td>
+                        @r.ReservationDateTime.ToString("dd/MM/yyyy HH:mm")<br />
+                        <small>@r.DinnerSlotName</small>
+                    </td>
+                    <td>@(r.TableName ?? "—")</td>
+                    <td>@r.GuestCount</td>
+                    <td>
+                        <span class="manage-badge manage-badge-@UiHelpers.StatusCss(r.Status)">
+                            @UiHelpers.ReservationStatusText(r.Status)
+                        </span>
+                    </td>
+                    <td>
+                        <div class="manage-row-actions">
+                            @if (r.Status == "Confirmed")
+                            {
+                                <form asp-action="CheckIn" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@r.Id" />
+                                    <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+                                    <button class="manage-btn manage-btn-sm manage-btn-primary">Khách đến</button>
+                                </form>
+                            }
+                            @if (r.Status == "Pending" || r.Status == "Confirmed")
+                            {
+                                <form asp-action="CancelReservation" method="post"
+                                      onsubmit="return confirm('Hủy lượt đặt #@(r.Id)? Tiền cọc (nếu có) không được hoàn tự động.');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@r.Id" />
+                                    <input type="hidden" name="returnUrl" value="@Model.ReturnUrl" />
+                                    <button class="manage-btn manage-btn-sm manage-btn-danger">Hủy</button>
+                                </form>
+                            }
+                            @if (r.Status == "Pending")
+                            {
+                                <small class="manage-muted">Chờ khách đặt cọc</small>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

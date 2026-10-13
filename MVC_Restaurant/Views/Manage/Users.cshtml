@@ -1,0 +1,115 @@
+﻿@model MVC_Restaurant.Models.Manage.UsersViewModel
+
+@{
+    ViewData["Title"] = "Người dùng";
+    ViewData["PageTitle"] = "Người dùng và vai trò";
+    var roles = new[] { "Admin", "Receptionist", "Customer" };
+    var data = Model.Data;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/manage.css" asp-append-version="true" />
+}
+
+<div class="manage-page">
+    <partial name="_ManageNav" />
+
+    <form method="get" class="manage-filter">
+        <label class="manage-grow">
+            Tìm kiếm
+            <input type="search" name="keyword" value="@Model.Keyword"
+                   placeholder="Họ tên hoặc email" />
+        </label>
+        <button type="submit" class="manage-btn manage-btn-primary">Tìm</button>
+    </form>
+
+    @if (Model.Error != null)
+    {
+        <div class="manage-alert manage-alert-error" role="alert">@Model.Error</div>
+    }
+    else if (data.Users.Count == 0)
+    {
+        <div class="manage-empty">Không tìm thấy người dùng.</div>
+    }
+    else
+    {
+        <div class="manage-table-wrap">
+            <table class="manage-table">
+                <thead>
+                    <tr>
+                        <th>Họ tên</th>
+                        <th>Email</th>
+                        <th>Trạng thái</th>
+                        <th>Vai trò</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var u in data.Users)
+                    {
+                        var isSelf = u.Id == Model.CurrentUserId;
+                        var current = u.Roles.FirstOrDefault() ?? "";
+
+                        <tr>
+                            <td>@u.FullName@(isSelf ? " (bạn)" : "")</td>
+                            <td>
+                                @u.Email<br />
+                                <small>@(u.EmailConfirmed ? "Đã xác minh email" : "Chưa xác minh email")</small>
+                            </td>
+                            <td>
+                                @if (u.IsLockedOut)
+                                {
+                                    <span class="manage-badge manage-badge-cancelled">Đang bị khóa</span>
+                                }
+                                else
+                                {
+                                    <span class="manage-badge manage-badge-confirmed">Hoạt động</span>
+                                }
+                            </td>
+                            <td>
+                                @if (isSelf)
+                                {
+                                    <span>@current</span>
+                                }
+                                else
+                                {
+                                    <form asp-action="UpdateUserRole" method="post"
+                                          class="manage-role-form"
+                                          onsubmit="return confirm('Đổi vai trò của tài khoản này?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@u.Id" />
+                                        <input type="hidden" name="keyword" value="@Model.Keyword" />
+                                        <input type="hidden" name="page" value="@data.Page" />
+                                        <select name="role" aria-label="Vai trò">
+                                            @foreach (var role in roles)
+                                            {
+                                                <option value="@role" selected="@(role == current)">@role</option>
+                                            }
+                                        </select>
+                                        <button class="manage-btn manage-btn-sm">Lưu</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        @if (data.TotalPages > 1)
+        {
+            <nav class="manage-pager" aria-label="Phân trang">
+                @if (data.Page > 1)
+                {
+                    <a asp-action="Users" asp-route-keyword="@Model.Keyword"
+                       asp-route-page="@(data.Page - 1)">← Trước</a>
+                }
+                <span>Trang @data.Page / @data.TotalPages</span>
+                @if (data.Page < data.TotalPages)
+                {
+                    <a asp-action="Users" asp-route-keyword="@Model.Keyword"
+                       asp-route-page="@(data.Page + 1)">Sau →</a>
+                }
+            </nav>
+        }
+    }
+</div>

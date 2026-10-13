@@ -415,6 +415,55 @@ namespace MVC_Restaurant.Controllers
             return View();
         }
 
+        [Authorize]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ChangeFullName(string fullName, CancellationToken ct)
+        {
+            if (string.IsNullOrWhiteSpace(fullName) || fullName.Trim().Length is < 2 or > 100)
+            { TempData["ProfileError"] = "Họ tên phải từ 2 đến 100 ký tự."; return RedirectToAction(nameof(Profile)); }
+            try
+            {
+                var result = await _apiService.SendAsync(HttpMethod.Put, "api/MyProfile/name", new { FullName = fullName.Trim() }, ct);
+                if (!result.IsSuccess) TempData["ProfileError"] = "Không cập nhật được họ tên.";
+                else
+                {
+                    var identity = new ClaimsIdentity(User.Identity);
+                    var oldName = identity.FindFirst(ClaimTypes.Name);
+                    if (oldName != null) identity.RemoveClaim(oldName);
+                    identity.AddClaim(new Claim(ClaimTypes.Name, fullName.Trim()));
+                    var principal = new ClaimsPrincipal(identity);
+                    var auth = await HttpContext.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                    await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal, auth.Properties);
+                    TempData["ProfileSuccess"] = "Đã cập nhật họ tên.";
+                }
+            }
+            catch { TempData["ProfileError"] = "Không kết nối được API."; }
+            return RedirectToAction(nameof(Profile));
+        }
+
+        [Authorize]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ChangePassword(string currentPassword, string newPassword, string confirmPassword, CancellationToken ct)
+        {
+            if (string.IsNullOrEmpty(newPassword) || newPassword != confirmPassword)
+            { TempData["ProfileError"] = "Mật khẩu xác nhận không khớp."; return RedirectToAction(nameof(Profile)); }
+            try
+            {
+                var result = await _apiService.SendAsync(HttpMethod.Put, "api/MyProfile/password", new { CurrentPassword = currentPassword, NewPassword = newPassword }, ct);
+                if (!result.IsSuccess) TempData["ProfileError"] = "Đổi mật khẩu thất bại. Kiểm tra mật khẩu hiện tại và độ mạnh mật khẩu mới.";
+                else
+                {
+                    await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                    TempData["AccountSuccess"] = "Đổi mật khẩu thành công. Vui lòng đăng nhập lại.";
+                    return RedirectToAction(nameof(Login));
+                }
+            }
+            catch { TempData["ProfileError"] = "Không kết nối được API."; }
+            return RedirectToAction(nameof(Profile));
+        }
+
         [AllowAnonymous]
         [HttpGet]
         public IActionResult AccessDenied()

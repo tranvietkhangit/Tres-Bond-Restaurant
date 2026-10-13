@@ -1,0 +1,59 @@
+﻿@model MVC_Restaurant.Models.Manage.RevenueViewModel
+@{
+    ViewData["Title"] = "Thống kê doanh thu"; ViewData["PageTitle"] = "Thống kê doanh thu";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/manage.css" asp-append-version="true" />
+}
+<div class="manage-page">
+    <partial name="_ManageNav" />
+    <form method="get" asp-action="Revenue" class="revenue-filter">
+        <label for="period">Khoảng thời gian</label>
+        <select id="period" name="period">
+            @foreach (var opt in new[] { ("today", "Hôm nay"), ("week", "7 ngày"), ("month", "Tháng này"), ("year", "Năm nay"), ("all", "Toàn bộ") })
+            {
+                if (Model.Period == opt.Item1)
+                {
+                    <option value="@opt.Item1" selected>@opt.Item2</option>
+                }
+                else
+                {
+                    <option value="@opt.Item1">@opt.Item2</option>
+                }
+            }
+        </select>
+        <button type="submit">Xem thống kê</button>
+    </form>
+    @if (Model.Error != null)
+    {
+        <p class="manage-alert manage-alert-error">@Model.Error</p>
+    }
+    else
+    {
+        <div class="manage-cards">
+            <div class="manage-card"><span>Doanh thu thuần</span><strong>@Model.TotalRevenue.ToString("N0") ₫</strong></div>
+            <div class="manage-card"><span>Tiền cọc PayOS</span><strong>@Model.DepositRevenue.ToString("N0") ₫</strong></div>
+            <div class="manage-card"><span>Thanh toán hóa đơn</span><strong>@Model.InvoiceRevenue.ToString("N0") ₫</strong></div>
+            <div class="manage-card"><span>Giao dịch thành công</span><strong>@Model.SuccessfulTransactions</strong></div>
+            <div class="manage-card"><span>Giao dịch đang chờ</span><strong>@Model.PendingTransactions</strong></div>
+        </div>
+        <section class="revenue-panel">
+            <h2>Doanh thu theo ngày</h2>
+            <div class="revenue-chart">
+                @{
+                    var max = Model.Days.Count > 0 ? Model.Days.Max(x => x.Amount) : 0m;
+                }
+                @foreach (var day in Model.Days)
+                {
+                    var pct = max > 0 ? (day.Amount / max * 100m) : 0m;
+                    <div class="revenue-bar-row"><span>@day.Day.ToString("dd/MM")</span><div class="revenue-track"><div style="width:@pct.ToString(System.Globalization.CultureInfo.InvariantCulture)%"></div></div><strong>@day.Amount.ToString("N0") ₫</strong></div>
+                }
+                @if (Model.Days.Count == 0)
+                {
+                    <p>Chưa có giao dịch thành công trong khoảng thời gian này.</p>
+                }
+            </div>
+        </section>
+        <p class="manage-note">Chỉ tính giao dịch Succeeded; đã trừ các khoản Refund thành công. Tiền cọc và thanh toán hóa đơn được hiển thị riêng để tránh hiểu nhầm.</p>
+    }
+</div>

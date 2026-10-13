@@ -1,5 +1,4 @@
-﻿
-using API_Restaurant.Data;
+﻿using API_Restaurant.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -18,10 +17,21 @@ namespace API_Restaurant.Controllers
             _context = context;
         }
 
+        // Tổng sức chứa được tính từ bàn đang hoạt động.
+        private async Task<int> GetTotalCapacityAsync()
+        {
+            return await _context.RestaurantTables
+                .AsNoTracking()
+                .Where(t => t.IsActive)
+                .SumAsync(t => (int?)t.Capacity) ?? 0;
+        }
+
         // GET: api/DinnerSlots
         [HttpGet]
         public async Task<IActionResult> GetDinnerSlots()
         {
+            var totalCapacity = await GetTotalCapacityAsync();
+
             var slots = await _context.DinnerSlots
                 .AsNoTracking()
                 .Where(s => s.IsActive)
@@ -31,17 +41,28 @@ namespace API_Restaurant.Controllers
                     s.Id,
                     s.Name,
                     s.StartTime,
-                    s.EndTime,
-                    s.Capacity
+                    s.EndTime
                 })
                 .ToListAsync();
+
+            var result = slots.Select(s => new
+            {
+                s.Id,
+                s.Name,
+                s.StartTime,
+                s.EndTime,
+                Capacity = totalCapacity
+            });
 
             return Ok(new
             {
                 message = "Lấy danh sách khung giờ thành công",
-                data = slots
+                totalCapacity,
+                data = result
             });
         }
+
+        // GET: api/DinnerSlots/availability?date=2026-10-20
         [HttpGet("availability")]
         public async Task<IActionResult> GetAvailability(
             [FromQuery] DateOnly? date)
@@ -58,6 +79,7 @@ namespace API_Restaurant.Controllers
             var selectedDate = date.Value;
             var now = DateTime.Now;
             var today = DateOnly.FromDateTime(now);
+
             if (selectedDate < today)
             {
                 return BadRequest(new
@@ -65,6 +87,7 @@ namespace API_Restaurant.Controllers
                     message = "Ngày đặt bàn không được ở trong quá khứ"
                 });
             }
+
             var closure = await _context.RestaurantClosures
                 .AsNoTracking()
                 .Where(c => c.ClosureDate == selectedDate)
@@ -87,10 +110,11 @@ namespace API_Restaurant.Controllers
                     data = Array.Empty<object>()
                 });
             }
-            var startOfDay = selectedDate
-                .ToDateTime(TimeOnly.MinValue);
 
+            var startOfDay = selectedDate.ToDateTime(TimeOnly.MinValue);
             var endOfDay = startOfDay.AddDays(1);
+            var totalCapacity = await GetTotalCapacityAsync();
+
             var slots = await _context.DinnerSlots
                 .AsNoTracking()
                 .Where(s => s.IsActive)
@@ -101,7 +125,6 @@ namespace API_Restaurant.Controllers
                     s.Name,
                     s.StartTime,
                     s.EndTime,
-                    s.Capacity,
 
                     ReservedGuests = _context.Reservations
                         .Where(r =>
@@ -114,21 +137,18 @@ namespace API_Restaurant.Controllers
                         .Sum(r => (int?)r.GuestCount) ?? 0
                 })
                 .ToListAsync();
+
             var isToday = selectedDate == today;
             var currentTime = now.TimeOfDay;
 
             var result = slots.Select(s =>
             {
-                var isPastSlot = isToday &&
-                    s.StartTime <= currentTime;
+                var isPastSlot =
+                    isToday && s.StartTime <= currentTime;
 
                 var remainingCapacity = Math.Max(
                     0,
-                    s.Capacity - s.ReservedGuests);
-
-                var isAvailable =
-                    !isPastSlot &&
-                    remainingCapacity > 0;
+                    totalCapacity - s.ReservedGuests);
 
                 return new
                 {
@@ -136,17 +156,20 @@ namespace API_Restaurant.Controllers
                     s.Name,
                     s.StartTime,
                     s.EndTime,
-                    s.Capacity,
+                    Capacity = totalCapacity,
                     s.ReservedGuests,
                     RemainingCapacity = remainingCapacity,
                     IsPastSlot = isPastSlot,
-                    IsAvailable = isAvailable
+                    IsAvailable =
+                        !isPastSlot && remainingCapacity > 0
                 };
             }).ToList();
+
             return Ok(new
             {
                 date = selectedDate.ToString("yyyy-MM-dd"),
                 isClosed = false,
+                totalCapacity,
                 message = "Kiểm tra sức chứa thành công",
                 data = result
             });

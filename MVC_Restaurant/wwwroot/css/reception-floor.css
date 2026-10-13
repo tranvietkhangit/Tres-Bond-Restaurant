@@ -1,0 +1,118 @@
+﻿
+.tb-reception-plan {
+    margin: 22px 0;
+    padding: 22px;
+    border-radius: 18px;
+    background: var(--surface,#fff);
+    border: 1px solid var(--border-color,#ddd)
+}
+
+    .tb-reception-plan h2 {
+        margin: 0 0 5px
+    }
+
+    .tb-reception-plan p {
+        margin: 0 0 16px
+    }
+
+.tb-reception-plan-stage {
+    position: relative;
+    width: 100%;
+    min-height: 520px;
+    background: linear-gradient(45deg,#e8e1d0,#f4f0e4);
+    border: 12px solid #8b6e4a;
+    border-radius: 18px;
+    box-sizing: border-box;
+    overflow: hidden
+}
+
+    .tb-reception-plan-stage:before {
+        content: "TRÈS BOND · DINING ROOM";
+        position: absolute;
+        top: 15px;
+        left: 20px;
+        color: #927c58;
+        font-size: 13px;
+        letter-spacing: .1em
+    }
+
+.tb-plan-door {
+    position: absolute;
+    bottom: 0;
+    left: 44%;
+    background: #fff4d5;
+    color: #5c4b30;
+    padding: 6px 15px;
+    border-radius: 10px 10px 0 0;
+    font-size: 12px
+}
+
+.tb-plan-table {
+    position: absolute;
+    transform: translate(-50%,-50%);
+    width: clamp(60px,7vw,84px);
+    min-height: 62px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 13px;
+    border: 3px solid #f9f6eb;
+    text-decoration: none;
+    color: white !important;
+    box-shadow: 0 5px 12px #0003;
+    transition: transform .15s
+}
+
+    .tb-plan-table:hover, .tb-plan-table:focus {
+        transform: translate(-50%,-50%) scale(1.09);
+        outline: 3px solid #d5b574
+    }
+
+    .tb-plan-table small {
+        font-size: 11px
+    }
+
+.tb-plan-available {
+    background: #327b4b
+}
+
+.tb-plan-reserved {
+    background: #bf8b36
+}
+
+.tb-plan-occupied {
+    background: #b85148
+}
+
+.tb-plan-inactive {
+    background: #636a66
+}
+
+.tb-plan-legend {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    padding-top: 15px;
+    font-size: 14px
+}
+
+@media(max-width:600px) {
+    .tb-reception-plan {
+        padding: 10px
+    }
+
+    .tb-reception-plan-stage {
+        min-height: 420px
+    }
+
+    .tb-plan-table {
+        width: 53px;
+        min-height: 50px;
+        font-size: 12px
+    }
+
+        .tb-plan-table small {
+            font-size: 10px
+        }
+}

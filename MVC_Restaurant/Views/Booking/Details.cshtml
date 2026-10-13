@@ -1,0 +1,101 @@
+﻿@model MVC_Restaurant.Models.Booking.BookingDetailsViewModel
+
+@{
+    ViewData["Title"] = "Thông tin đặt bàn | TRÈS BOND";
+    var dateText = DateTime.ParseExact(
+        Model.ReservationDate, "yyyy-MM-dd",
+        System.Globalization.CultureInfo.InvariantCulture)
+        .ToString("dd/MM/yyyy");
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/booking-payment.css" asp-append-version="true" />
+}
+
+<div class="pay-page"
+     id="bookingDetails"
+     data-create-url="@Url.Action("Create", "Booking")"
+     data-login-url="@Url.Action("Login", "Account")"
+     data-date="@Model.ReservationDate"
+     data-slot-id="@Model.DinnerSlotId"
+     data-guests="@Model.GuestCount"
+     data-table-id="@Model.RestaurantTableId">
+
+    @Html.AntiForgeryToken()
+
+    <header class="pay-heading">
+        <span class="pay-eyebrow">TRÈS BOND · BƯỚC 2/3</span>
+        <h1>Thông tin của bạn</h1>
+        <p>Nhà hàng sẽ dùng thông tin này để liên hệ khi cần.</p>
+    </header>
+
+    <ol class="pay-steps" aria-label="Các bước đặt bàn">
+        <li class="is-done">Chọn bàn</li>
+        <li class="is-current">Thông tin</li>
+        <li>Thanh toán cọc</li>
+    </ol>
+
+    <div class="pay-grid">
+
+        <section class="pay-card">
+            <h2 class="pay-card-title">Thông tin liên hệ</h2>
+
+            <div id="detailsError" class="pay-alert pay-alert-error" role="alert" hidden></div>
+
+            <div class="pay-field">
+                <label for="contactName">Họ và tên *</label>
+                <input id="contactName" type="text" maxlength="100"
+                       autocomplete="name" value="@Model.FullName" />
+            </div>
+
+            <div class="pay-field">
+                <label for="contactPhone">Số điện thoại *</label>
+                <input id="contactPhone" type="tel" maxlength="20"
+                       inputmode="tel" autocomplete="tel"
+                       placeholder="Ví dụ: 0901234567" value="@Model.Phone" />
+            </div>
+
+            <div class="pay-field">
+                <label for="contactEmail">Email *</label>
+                <input id="contactEmail" type="email" maxlength="256"
+                       autocomplete="email" value="@Model.Email" />
+            </div>
+
+            <div class="pay-field">
+                <label for="specialRequests">Yêu cầu đặc biệt (không bắt buộc)</label>
+                <textarea id="specialRequests" maxlength="500"
+                          placeholder="Ví dụ: kỷ niệm sinh nhật, cần ghế trẻ em...">@Model.SpecialRequests</textarea>
+            </div>
+
+            <div class="pay-actions">
+                <button type="button" id="submitDetails" class="pay-btn pay-btn-primary">
+                    Xác nhận &amp; thanh toán cọc
+                </button>
+                <a class="pay-btn pay-btn-ghost" asp-action="Index">← Chọn lại bàn</a>
+            </div>
+
+            <p class="pay-fine">
+                Bạn sẽ có <strong>10 phút</strong> để quét mã QR PayOS đặt cọc.
+                Hết thời gian, bàn được tự động nhả cho khách khác.
+            </p>
+        </section>
+
+        <aside class="pay-card pay-summary">
+            <h2 class="pay-card-title">Lượt đặt của bạn</h2>
+            <dl class="pay-summary-list">
+                <div><dt>Ngày</dt><dd>@dateText</dd></div>
+                <div><dt>Khung giờ</dt><dd>@Model.SlotName</dd></div>
+                <div><dt>Số khách</dt><dd>@Model.GuestCount người</dd></div>
+                <div><dt>Bàn</dt><dd>@Model.TableName (@Model.TableCapacity chỗ)</dd></div>
+            </dl>
+            <p class="pay-fine">
+                Bàn chỉ được xác nhận sau khi PayOS ghi nhận khoản đặt cọc.
+            </p>
+        </aside>
+
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/booking-details.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,116 @@
+﻿@model MVC_Restaurant.Models.Booking.CheckoutViewModel
+
+@{
+    ViewData["Title"] = "Thanh toán tiền cọc | TRÈS BOND";
+    var d = Model.Deposit;
+    var r = Model.Reservation;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/booking-payment.css" asp-append-version="true" />
+}
+
+<div class="pay-page"
+     id="checkoutPage"
+     data-remaining="@Model.RemainingSeconds"
+     data-qr="@d.QrCode"
+     data-status-url="@Url.Action("DepositStatus", "Booking", new { id = d.ReservationId })"
+     data-success-url="@Url.Action("PaymentSuccess", "Booking", new { id = d.ReservationId })"
+     data-rebook-url="@Url.Action("Index", "Booking")"
+     data-list-url="@Url.Action("MyReservations", "Booking")">
+
+    <header class="pay-heading">
+        <span class="pay-eyebrow">TRÈS BOND · BƯỚC 3/3</span>
+        <h1>Quét mã QR để đặt cọc</h1>
+        <p>Mở ứng dụng ngân hàng và quét mã bên dưới.</p>
+    </header>
+
+    <ol class="pay-steps" aria-label="Các bước đặt bàn">
+        <li class="is-done">Chọn bàn</li>
+        <li class="is-done">Thông tin</li>
+        <li class="is-current">Thanh toán cọc</li>
+    </ol>
+
+    <div class="pay-grid">
+
+        <section class="pay-card pay-qr-card" id="qrCard">
+
+            <div class="pay-countdown" aria-live="off">
+                <span>Thời gian còn lại</span>
+                <strong id="countdown">--:--</strong>
+            </div>
+
+            <div class="pay-qr-box" id="qrBox" aria-label="Mã QR thanh toán PayOS"></div>
+
+            <p class="pay-amount">
+                Số tiền cọc: <strong>@UiHelpers.Money(d.Amount)</strong>
+            </p>
+
+            <p id="payStatus" class="pay-status is-waiting" role="status" aria-live="polite">
+                Đang chờ thanh toán...
+            </p>
+
+            <div class="pay-actions pay-actions-center">
+                @if (!string.IsNullOrWhiteSpace(d.CheckoutUrl))
+                {
+                    <a class="pay-btn pay-btn-ghost" id="openPayos"
+                       href="@d.CheckoutUrl" target="_blank" rel="noopener noreferrer">
+                        Mở trang thanh toán PayOS
+                    </a>
+                }
+                <form asp-action="Cancel" asp-route-id="@d.ReservationId" method="post"
+                      onsubmit="return confirm('Hủy đặt bàn này?');">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="pay-btn pay-btn-ghost">Hủy đặt bàn</button>
+                </form>
+            </div>
+
+            <p class="pay-fine">
+                Trang tự cập nhật khi PayOS xác nhận đã nhận tiền, bạn không
+                cần tải lại. Vui lòng không đóng trang trong lúc thanh toán.
+            </p>
+        </section>
+
+        <aside class="pay-card pay-summary" id="summaryCard">
+            <h2 class="pay-card-title">Lượt đặt #@d.ReservationId</h2>
+
+            @if (r != null)
+            {
+                <dl class="pay-summary-list">
+                    <div><dt>Ngày giờ</dt><dd>@r.ReservationDateTime.ToString("dd/MM/yyyy HH:mm")</dd></div>
+                    <div><dt>Khung giờ</dt><dd>@(r.DinnerSlotName ?? "—")</dd></div>
+                    <div><dt>Bàn</dt><dd>@(r.TableName ?? "—")</dd></div>
+                    <div><dt>Số khách</dt><dd>@r.GuestCount người</dd></div>
+                    <div><dt>Người đặt</dt><dd>@(r.ContactName ?? "—")</dd></div>
+                    <div><dt>Điện thoại</dt><dd>@(r.ContactPhone ?? "—")</dd></div>
+                </dl>
+            }
+
+            <p class="pay-fine">
+                Bàn được giữ đến
+                <strong>@UiHelpers.Dt(d.ExpiresAtUtc)</strong>.
+                Quá giờ này mà chưa thanh toán, đặt bàn sẽ tự hủy.
+            </p>
+        </aside>
+
+    </div>
+
+    <!-- Hết hạn / thất bại -->
+    <div class="pay-result is-error" id="expiredBox" hidden>
+        <div class="pay-result-icon" aria-hidden="true">×</div>
+        <h1 id="expiredTitle">Đã hết thời gian thanh toán</h1>
+        <p id="expiredText">
+            Bàn không còn được giữ cho bạn. Vui lòng đặt bàn lại nếu bạn vẫn
+            muốn dùng bữa. Nếu tiền đã bị trừ, hãy liên hệ nhà hàng để được đối soát.
+        </p>
+        <div class="pay-actions pay-actions-center">
+            <a class="pay-btn pay-btn-primary" asp-action="Index">Đặt bàn lại</a>
+            <a class="pay-btn pay-btn-ghost" asp-action="MyReservations">Đặt bàn của tôi</a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="~/js/booking-checkout.js" asp-append-version="true"></script>
+}

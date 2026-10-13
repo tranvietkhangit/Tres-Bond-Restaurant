@@ -1,0 +1,152 @@
+﻿@model MVC_Restaurant.Models.Manage.MenuListViewModel
+
+@{
+    ViewData["Title"] = "Quản lý thực đơn";
+    ViewData["PageTitle"] = "Quản lý thực đơn";
+    var returnUrl = $"{Context.Request.Path}{Context.Request.QueryString}";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/manage.css" asp-append-version="true" />
+}
+
+<div class="manage-page">
+    <partial name="_ManageNav" />
+
+    <form method="get" class="manage-filter">
+        <label>
+            Danh mục
+            <select name="categoryId">
+                <option value="">Tất cả</option>
+                @foreach (var c in Model.Categories)
+                {
+                    <option value="@c.Id" selected="@(Model.CategoryId == c.Id)">
+                        @c.Name (@(c.Type == "Drink" ? "Đồ uống" : "Món ăn"))
+                    </option>
+                }
+            </select>
+        </label>
+        <label class="manage-grow">
+            Tìm kiếm
+            <input type="search" name="keyword" value="@Model.Keyword" placeholder="Tên món" />
+        </label>
+        <button type="submit" class="manage-btn manage-btn-primary">Lọc</button>
+        <a class="manage-btn manage-btn-primary" asp-action="MenuCreate">+ Thêm món</a>
+    </form>
+
+    @if (Model.Error != null)
+    {
+        <div class="manage-alert manage-alert-error" role="alert">@Model.Error</div>
+    }
+    else if (Model.Items.Count == 0)
+    {
+        <div class="manage-empty">Chưa có món nào phù hợp.</div>
+    }
+    else
+    {
+        <div class="manage-table-wrap">
+            <table class="manage-table">
+                <thead>
+                    <tr>
+                        <th>Ảnh</th>
+                        <th>Món</th>
+                        <th>Danh mục</th>
+                        <th>Giá</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var m in Model.Items)
+                    {
+                        <tr>
+                            <td>
+
+                                @if (!string.IsNullOrWhiteSpace(m.ImageUrl))
+                                {
+                                    var imagePath = m.ImageUrl.Trim().Replace("\\", "/");
+
+                                    if (imagePath.StartsWith("~/"))
+                                    {
+                                        imagePath = imagePath.Substring(1);
+                                    }
+
+                                    imagePath = imagePath.Replace(
+                                    "/images/menu/",
+                                    "/img/menu/",
+                                    StringComparison.OrdinalIgnoreCase
+                                    );
+
+                                    if (Uri.TryCreate(imagePath, UriKind.Absolute, out var imageUri)
+                                    && (imageUri.Scheme == Uri.UriSchemeHttp ||
+                                    imageUri.Scheme == Uri.UriSchemeHttps))
+                                    {
+                                        imagePath = imageUri.AbsolutePath;
+                                    }
+
+                                    if (!imagePath.StartsWith("/"))
+                                    {
+                                        imagePath = "/" + imagePath;
+                                    }
+
+                                    <img class="manage-thumb"
+                                         src="@imagePath"
+                                         alt="@m.Name"
+                                         loading="lazy" />
+                                }
+                                else
+                                {
+                                    <span class="manage-thumb manage-thumb-empty"
+                                          aria-hidden="true">—</span>
+                                }
+
+                            </td>
+                            <td>
+                                <strong>@m.Name</strong>
+                                @if (!string.IsNullOrWhiteSpace(m.Description))
+                                {
+                                    <br />
+                                    <small>@m.Description</small>
+                                }
+                            </td>
+                            <td>@(m.Category?.Name ?? "—")</td>
+                            <td>@UiHelpers.Money(m.Price)</td>
+                            <td>
+                                @if (m.IsAvailable)
+                                {
+                                    <span class="manage-badge manage-badge-confirmed">Đang phục vụ</span>
+                                }
+                                else
+                                {
+                                    <span class="manage-badge manage-badge-cancelled">Ngừng phục vụ</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="manage-row-actions">
+                                    <a class="manage-btn manage-btn-sm" asp-action="MenuEdit" asp-route-id="@m.Id">Sửa</a>
+
+                                    <form asp-action="MenuToggle" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@m.Id" />
+                                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                        <button class="manage-btn manage-btn-sm">
+                                            @(m.IsAvailable ? "Ngừng phục vụ" : "Mở lại")
+                                        </button>
+                                    </form>
+
+                                    <form asp-action="MenuDelete" method="post"
+                                          onsubmit="return confirm('Xóa món này? Món đã có trong đơn hàng sẽ không xóa được, hãy chọn Ngừng phục vụ.');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@m.Id" />
+                                        <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                        <button class="manage-btn manage-btn-sm manage-btn-danger">Xóa</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

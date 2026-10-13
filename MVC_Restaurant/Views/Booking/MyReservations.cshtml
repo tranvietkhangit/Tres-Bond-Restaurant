@@ -1,0 +1,125 @@
+﻿@model List<MVC_Restaurant.Models.Booking.MyReservationItem>
+
+@{
+    ViewData["Title"] = "Đặt bàn của tôi";
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/booking-payment.css"
+          asp-append-version="true" />
+}
+
+<div class="pay-page">
+    <header class="pay-heading">
+        <span class="pay-eyebrow">TRÈS BOND · RESTAURANT</span>
+        <h1>Đặt bàn của tôi</h1>
+        <p>Theo dõi trạng thái đặt bàn và tiền cọc của bạn.</p>
+    </header>
+
+    @if (TempData["BookingSuccess"] is string ok)
+    {
+        <div class="pay-alert pay-alert-success" role="status">@ok</div>
+    }
+    @if (TempData["BookingError"] is string err)
+    {
+        <div class="pay-alert pay-alert-error" role="alert">@err</div>
+    }
+    @if (ViewBag.Error is string apiError)
+    {
+        <div class="pay-alert pay-alert-error" role="alert">@apiError</div>
+    }
+
+    @if (Model.Count == 0 && ViewBag.Error == null)
+    {
+        <div class="pay-empty">
+            <p>Bạn chưa có lượt đặt bàn nào.</p>
+            <a class="pay-btn pay-btn-primary"
+               asp-controller="Booking" asp-action="Index">
+                Đặt bàn ngay
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="pay-list">
+            @foreach (var r in Model)
+            {
+                var canCancel = r.Status == "Pending" ||
+                r.Status == "Confirmed";
+
+                <article class="pay-card">
+                    <div class="pay-card-head">
+                        <h2>
+                            @r.ReservationDateTime.ToString("dd/MM/yyyy")
+                            · @(r.DinnerSlotName ?? "—")
+                        </h2>
+                        <span class="pay-badge pay-badge-@UiHelpers.StatusCss(r.Status)">
+                            @UiHelpers.ReservationStatusText(r.Status)
+                        </span>
+                    </div>
+
+                    <dl class="pay-meta">
+                        <div><dt>Mã đặt bàn</dt><dd>#@r.Id</dd></div>
+                        <div><dt>Giờ vào bàn</dt><dd>@r.ReservationDateTime.ToString("HH:mm")</dd></div>
+                        <div><dt>Bàn</dt><dd>@(r.TableName ?? "—")</dd></div>
+                        <div><dt>Số khách</dt><dd>@r.GuestCount</dd></div>
+                        @if (!string.IsNullOrWhiteSpace(r.SpecialRequests))
+                        {
+                            <div class="pay-meta-wide">
+                                <dt>Yêu cầu đặc biệt</dt>
+                                <dd>@r.SpecialRequests</dd>
+                            </div>
+                        }
+                    </dl>
+
+                    @if (r.Status == "Pending" && r.CanPay && r.PaymentExpiresAtUtc.HasValue)
+                    {
+                        <p class="pay-note">
+                            Vui lòng hoàn tất đặt cọc trước
+                            <strong>@UiHelpers.Dt(r.PaymentExpiresAtUtc)</strong>,
+                            sau thời điểm này bàn sẽ được giải phóng.
+                        </p>
+                    }
+                    else if (r.Status == "Pending")
+                    {
+                        <p class="pay-note">
+                            Giao dịch đặt cọc đã hết hạn hoặc đang được xử lý.
+                        </p>
+                    }
+
+                    <div class="pay-actions">
+                        @if (r.Status == "Pending" && r.CanPay)
+                        {
+                            <a class="pay-btn pay-btn-primary"
+                               asp-action="Pay" asp-route-id="@r.Id">
+                                Tiếp tục thanh toán cọc
+                            </a>
+                        }
+
+                        @if (canCancel)
+                        {
+                            <form asp-action="Cancel" asp-route-id="@r.Id"
+                                  method="post"
+                                  onsubmit="return confirm('Bạn chắc chắn muốn hủy lượt đặt bàn này?');">
+                                @Html.AntiForgeryToken()
+                                <button type="submit"
+                                        class="pay-btn pay-btn-ghost">
+                                    Hủy đặt bàn
+                                </button>
+                            </form>
+                        }
+                    </div>
+
+                    @if (r.Status == "Confirmed")
+                    {
+                        <p class="pay-fine">
+                            Việc hoàn cọc khi hủy áp dụng theo
+                            <a asp-controller="Policies" asp-action="Cancellation">chính sách hủy đặt bàn</a>.
+                        </p>
+                    }
+                </article>
+            }
+        </div>
+    }
+</div>

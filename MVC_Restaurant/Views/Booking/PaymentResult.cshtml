@@ -1,0 +1,59 @@
+﻿@model MVC_Restaurant.Models.Booking.DepositStatusViewModel?
+
+@{
+    ViewData["Title"] = "Kết quả đặt cọc";
+    long orderCode = ViewBag.OrderCode is long oc ? oc : 0;
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/booking-payment.css"
+          asp-append-version="true" />
+}
+
+<div class="pay-page pay-page-narrow"
+     id="paymentResult"
+     data-order-code="@orderCode"
+     data-status="@(Model?.Status ?? "")"
+     data-status-url="@Url.Action("PaymentStatus", "Booking", new { orderCode })">
+
+    @if (Model == null)
+    {
+        <div class="pay-result pay-result-error">
+            <h1>Không tìm thấy giao dịch</h1>
+            <p>@(ViewBag.Error ?? "Không xác định được giao dịch đặt cọc của bạn.")</p>
+            <a class="pay-btn pay-btn-primary"
+               asp-action="MyReservations">Xem đặt bàn của tôi</a>
+        </div>
+    }
+    else
+    {
+        <div class="pay-result" id="resultBox">
+            <div id="resultIcon" class="pay-result-icon" aria-hidden="true"></div>
+            <h1 id="resultTitle"></h1>
+            <p id="resultText"></p>
+
+            <dl class="pay-meta pay-meta-center">
+                <div><dt>Mã đặt bàn</dt><dd>#@Model.ReservationId</dd></div>
+                <div><dt>Tiền cọc</dt><dd>@UiHelpers.Money(Model.Amount)</dd></div>
+            </dl>
+
+            <div class="pay-actions pay-actions-center">
+                <a class="pay-btn pay-btn-primary"
+                   asp-action="MyReservations">Đặt bàn của tôi</a>
+                <a class="pay-btn pay-btn-ghost"
+                   asp-controller="Home" asp-action="Index">Về trang chủ</a>
+            </div>
+
+            <p class="pay-fine">
+                Trạng thái được cập nhật khi PayOS gửi xác nhận về hệ thống.
+                Việc trình duyệt quay về trang này không phải là bằng chứng
+                thanh toán.
+            </p>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="~/js/payment-result.js" asp-append-version="true"></script>
+}

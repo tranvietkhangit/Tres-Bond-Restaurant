@@ -1,0 +1,128 @@
+﻿@model MVC_Restaurant.Models.Manage.TransactionListViewModel
+
+@{
+    ViewData["Title"] = "Giao dịch";
+    ViewData["PageTitle"] = "Giao dịch thanh toán";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/manage.css" asp-append-version="true" />
+}
+
+<div class="manage-page">
+    <partial name="_ManageNav" />
+
+    <form method="get" class="manage-filter">
+        <label>
+            Trạng thái
+            <select name="status">
+                <option value="">Tất cả</option>
+                @foreach (var s in new[] { "Pending", "Succeeded", "Failed" })
+                {
+                    <option value="@s" selected="@(Model.Status == s)">
+                        @UiHelpers.PaymentStatusText(s)
+                    </option>
+                }
+            </select>
+        </label>
+        <label>
+            Loại
+            <select name="kind">
+                <option value="">Tất cả</option>
+                <option value="deposit" selected="@(Model.Kind == "deposit")">Đặt cọc</option>
+                <option value="invoice" selected="@(Model.Kind == "invoice")">Hóa đơn</option>
+                <option value="reconcile" selected="@(Model.Kind == "reconcile")">
+                    Cần đối soát (@Model.ReconciliationCount)
+                </option>
+            </select>
+        </label>
+        <button type="submit" class="manage-btn manage-btn-primary">Lọc</button>
+    </form>
+
+    <p class="manage-note">
+        Màn hình này chỉ để theo dõi. Xác nhận thanh toán chuyển khoản do
+        webhook PayOS đã xác minh thực hiện. Hoàn tiền và sửa giao dịch chưa
+        thuộc phạm vi hiện tại.
+    </p>
+
+    @if (Model.Error != null)
+    {
+        <div class="manage-alert manage-alert-error" role="alert">@Model.Error</div>
+    }
+    else if (Model.Items.Count == 0)
+    {
+        <div class="manage-empty">Không có giao dịch phù hợp bộ lọc.</div>
+    }
+    else
+    {
+        <div class="manage-table-wrap">
+            <table class="manage-table">
+                <thead>
+                    <tr>
+                        <th>Mã</th>
+                        <th>Đối tượng</th>
+                        <th>Phương thức</th>
+                        <th>Số tiền</th>
+                        <th>Trạng thái</th>
+                        <th>Thời gian</th>
+                        <th>Ghi chú</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var t in Model.Items)
+                    {
+                        <tr class="@(t.NeedsReconciliation ? "is-flagged" : "")">
+                            <td>
+                                #@t.Id<br />
+                                <small>@UiHelpers.TransactionTypeText(t.TransactionType)</small>
+                            </td>
+                            <td>
+                                @if (t.ReservationId.HasValue)
+                                {
+                                    <span>Cọc đặt bàn #@t.ReservationId</span>
+                                }
+                                else if (t.InvoiceId.HasValue)
+                                {
+                                    <span>Hóa đơn #@t.InvoiceId</span>
+                                }
+                                else
+                                {
+                                    <span>—</span>
+                                }
+                                @if (t.PayOSOrderCode.HasValue)
+                                {
+                                    <br />
+                        
+                                    <small>PayOS: @t.PayOSOrderCode</small>
+                                }
+                            </td>
+                            <td>@UiHelpers.PaymentMethodText(t.PaymentMethod)</td>
+                            <td>@UiHelpers.Money(t.Amount)</td>
+                            <td>
+                                <span class="manage-badge manage-badge-pay-@UiHelpers.StatusCss(t.Status)">
+                                    @UiHelpers.PaymentStatusText(t.Status)
+                                </span>
+                                @if (t.NeedsReconciliation)
+                                {
+                                    <br />
+                        
+                                    <span class="manage-flag">Cần đối soát</span>
+                                }
+                            </td>
+                            <td>
+                                @UiHelpers.Dt(t.CreatedAt)
+                                @if (t.CompletedAt.HasValue)
+                                {
+                                    <br />
+                        
+                                    <small>Hoàn tất: @UiHelpers.Dt(t.CompletedAt)</small>
+                                }
+                            </td>
+                            <td><small>@t.Notes</small></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

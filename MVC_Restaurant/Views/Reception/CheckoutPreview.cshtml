@@ -1,0 +1,54 @@
+﻿@model MVC_Restaurant.Models.Manage.ReceptionCheckoutPreview
+@{
+    ViewData["Title"] = "Đối soát hóa đơn"; ViewData["PageTitle"] = "Đối soát hóa đơn";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/manage.css" asp-append-version="true" />
+}
+<div class="manage-page">
+    <h2>Hóa đơn tạm tính – phiên #@Model.DiningSessionId</h2>
+    <p>Đây là bản xem trước, chưa thực hiện thu tiền hoặc kết thúc phiên dùng bữa.</p>
+    <table class="manage-table">
+        <thead><tr><th>Món</th><th>Số lượng</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead>
+        <tbody>
+            @foreach (var item in Model.Items)
+            {
+                <tr><td>@item.Name</td><td>@item.Quantity</td><td>@item.UnitPrice.ToString("N0") ₫</td><td>@item.Total.ToString("N0") ₫</td></tr>
+            }
+        </tbody>
+    </table>
+    <div class="manage-card" style="padding:20px;margin-top:20px;display:block">
+        <p>Tổng tiền món: <strong>@Model.Subtotal.ToString("N0") ₫</strong></p>
+        <p>Tiền cọc đã xác minh và được khấu trừ: <strong>@Model.DepositApplied.ToString("N0") ₫</strong></p>
+        <h3>Còn phải thu: @Model.AmountDue.ToString("N0") ₫</h3>
+        @if (Model.UnusedDeposit > 0)
+        {
+            <p>Cọc dư cần đối soát: @Model.UnusedDeposit.ToString("N0") ₫</p>
+        }
+        @if (Model.UnfinishedOrders > 0)
+        {
+            <p style="color:#b45309">Còn @Model.UnfinishedOrders order chưa phục vụ/hủy. Chưa được chốt hóa đơn.</p>
+        }
+    </div>
+    @if (Model.UnfinishedOrders == 0 && Model.UnusedDeposit == 0 && Model.AmountDue >= 0 && Model.Invoice == null)
+    {
+        <form asp-controller="Reception" asp-action="CheckoutCash" method="post" style="margin:16px 0">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="sessionId" value="@Model.DiningSessionId" />
+            <button type="submit" class="manage-btn" onclick="return confirm('Xác nhận đã nhận đủ tiền mặt từ khách? Hệ thống sẽ kết thúc phiên dùng bữa.');">Xác nhận thu tiền mặt &amp; hoàn tất</button>
+        </form>
+    }
+    @if (Model.UnfinishedOrders == 0 && Model.UnusedDeposit == 0 && Model.AmountDue > 0 && Model.Invoice == null)
+    {
+        <form asp-action="CheckoutPayOS" method="post" style="margin:16px 0">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="sessionId" value="@Model.DiningSessionId" />
+            <button type="submit" class="manage-btn">Tạo mã QR PayOS – thanh toán số tiền còn lại</button>
+        </form>
+    }
+    @if (Model.Invoice != null)
+    {
+        <a asp-action="CheckoutPayOSStatus" asp-route-sessionId="@Model.DiningSessionId" class="manage-btn">Xem trạng thái hóa đơn / QR</a>
+    }
+    <a asp-action="Orders" asp-route-sessionId="@Model.DiningSessionId" class="manage-btn">Quay lại gọi món</a>
+</div>

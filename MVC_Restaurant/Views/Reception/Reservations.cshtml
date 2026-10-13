@@ -1,0 +1,60 @@
+﻿@model MVC_Restaurant.Models.Manage.ReservationListViewModel
+
+@{
+    ViewData["Title"] = "Đặt bàn | Lễ tân";
+    ViewData["PageTitle"] = "Quản lý đặt bàn";
+    var returnUrl = $"{Context.Request.Path}{Context.Request.QueryString}";
+    var statuses = new[]
+    {
+        "Pending", "Confirmed", "CheckedIn", "Completed",
+        "Cancelled", "Rejected", "NoShow"
+    };
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/manage.css" asp-append-version="true" />
+}
+
+<div class="manage-page">
+    <partial name="_ReceptionNav" />
+
+    <form method="get" class="manage-filter">
+        <label>
+            Ngày
+            <input type="date" name="date" value="@Model.Date" />
+        </label>
+        <label>
+            Trạng thái
+            <select name="status">
+                <option value="">Tất cả</option>
+                @foreach (var s in statuses)
+                {
+                    <option value="@s" selected="@(Model.Status == s)">
+                        @UiHelpers.ReservationStatusText(s)
+                    </option>
+                }
+            </select>
+        </label>
+        <label class="manage-grow">
+            Tìm kiếm
+            <input type="search" name="q" value="@Model.Query"
+                   placeholder="Mã, tên, số điện thoại, email hoặc bàn" />
+        </label>
+        <button type="submit" class="manage-btn manage-btn-primary">Lọc</button>
+        <a class="manage-btn" asp-action="Reservations" asp-route-date="">Xem tất cả ngày</a>
+    </form>
+
+    @if (Model.Error != null)
+    {
+        <div class="manage-alert manage-alert-error" role="alert">@Model.Error</div>
+    }
+    else if (Model.Items.Count == 0)
+    {
+        <div class="manage-empty">Không có lượt đặt bàn phù hợp bộ lọc.</div>
+    }
+    else
+    {
+        <partial name="~/Views/Manage/_ReservationTable.cshtml"
+                 model="(Model.Items, Model.ActiveSessionByReservation, returnUrl)" />
+    }
+</div>

@@ -1,0 +1,55 @@
+﻿@model MVC_Restaurant.Models.Booking.DepositStatusViewModel?
+
+@{
+    ViewData["Title"] = "Đã hủy thanh toán";
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/css/booking-payment.css"
+          asp-append-version="true" />
+}
+
+<div class="pay-page pay-page-narrow">
+    <div class="pay-result">
+        <div class="pay-result-icon pay-result-icon-warn" aria-hidden="true">!</div>
+        <h1>Bạn đã rời khỏi trang thanh toán</h1>
+
+        @if (Model is { CanPay: true })
+        {
+            <p>
+                Đặt bàn <strong>#@Model.ReservationId</strong> vẫn đang được giữ
+                đến <strong>@UiHelpers.Dt(Model.ExpiresAtUtc)</strong>.
+                Bạn có thể tiếp tục thanh toán cọc hoặc hủy đặt bàn.
+            </p>
+
+            <div class="pay-actions pay-actions-center">
+                <a class="pay-btn pay-btn-primary"
+                   asp-action="Pay" asp-route-id="@Model.ReservationId">
+                    Tiếp tục thanh toán cọc
+                </a>
+                <form asp-action="Cancel" asp-route-id="@Model.ReservationId"
+                      method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="pay-btn pay-btn-ghost">
+                        Hủy đặt bàn
+                    </button>
+                </form>
+            </div>
+        }
+        else
+        {
+            <p>
+                @(ViewBag.Error ??
+                            "Giao dịch đặt cọc không còn hiệu lực. Nếu vẫn muốn dùng bữa, vui lòng đặt bàn lại.")
+        </p>
+
+            <div class="pay-actions pay-actions-center">
+                <a class="pay-btn pay-btn-primary"
+                   asp-action="Index">Đặt bàn lại</a>
+                <a class="pay-btn pay-btn-ghost"
+                   asp-action="MyReservations">Đặt bàn của tôi</a>
+            </div>
+                }
+    </div>
+</div>

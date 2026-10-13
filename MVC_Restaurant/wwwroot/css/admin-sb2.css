@@ -1,0 +1,695 @@
+﻿/* TRÈS BOND Admin · SB Admin 2 inspired · no public header/footer */
+.tb-admin-body {
+    margin: 0;
+    min-height: 100vh;
+    display: block;
+    background: var(--page-bg);
+    font-family: "Be Vietnam Pro",sans-serif;
+    line-height: 1.55
+}
+
+.tb-admin-shell {
+    display: flex;
+    min-height: 100vh;
+    width: 100%
+}
+
+.tb-admin-sidebar {
+    width: 252px;
+    flex: 0 0 252px;
+    background: linear-gradient(165deg,#294a35 0%,#183527 70%,#10291f 100%);
+    color: #f7f1e4;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    box-shadow: 8px 0 28px #1427191a;
+    z-index: 50
+}
+
+.tb-admin-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 29px 20px 27px;
+    text-decoration: none !important;
+    color: #f6e8c9 !important;
+    font-family: "Playfair Display",serif;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    border-bottom: 1px solid #ffffff1a
+}
+
+    .tb-admin-logo small {
+        display: block;
+        font: 600 9px "Be Vietnam Pro",sans-serif;
+        letter-spacing: .2em;
+        color: #d5bb87;
+        margin-top: 5px
+    }
+
+.tb-admin-logo-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 43px;
+    width: 43px;
+    height: 43px;
+    border: 1px solid #d4b47a;
+    border-radius: 12px;
+    color: #ead4a1;
+    font-size: 17px
+}
+
+.tb-admin-sidebar-caption {
+    font-size: 10px;
+    letter-spacing: .17em;
+    font-weight: 800;
+    color: #b9c7ae;
+    padding: 26px 22px 10px
+}
+
+.tb-admin-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 0 12px;
+    overflow: auto
+}
+
+    .tb-admin-menu a, .tb-admin-sidebar-bottom a, .tb-admin-sidebar-bottom button {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        border: 0;
+        background: transparent;
+        color: #d6e2d5;
+        text-decoration: none;
+        padding: 12px 14px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 600;
+        text-align: left;
+        cursor: pointer;
+        transition: .18s
+    }
+
+    .tb-admin-menu i, .tb-admin-sidebar-bottom i {
+        font-size: 17px;
+        width: 22px;
+        text-align: center;
+        color: #cfb57c
+    }
+
+    .tb-admin-menu a:hover, .tb-admin-menu a.active, .tb-admin-sidebar-bottom a:hover, .tb-admin-sidebar-bottom button:hover {
+        background: #ffffff19;
+        color: #fff
+    }
+
+    .tb-admin-menu a.active {
+        background: linear-gradient(90deg,#d4b47a33,#ffffff10);
+        box-shadow: inset 3px 0 #d4b47a
+    }
+
+.tb-admin-sidebar-bottom {
+    margin-top: auto;
+    padding: 18px 12px 24px;
+    border-top: 1px solid #ffffff1a
+}
+
+    .tb-admin-sidebar-bottom form {
+        margin: 0
+    }
+
+.tb-admin-main {
+    flex: 1;
+    min-width: 0
+}
+
+.tb-admin-toolbar {
+    min-height: 72px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 12px 28px;
+    box-shadow: 0 3px 16px #00000006
+}
+
+.tb-admin-menu-toggle, .tb-admin-theme {
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    background: var(--surface-soft);
+    color: var(--text-main);
+    padding: 9px 13px;
+    cursor: pointer
+}
+
+.tb-admin-menu-toggle {
+    display: none
+}
+
+.tb-admin-breadcrumb {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 700;
+    letter-spacing: .05em
+}
+
+    .tb-admin-breadcrumb span {
+        color: #b89a60;
+        padding: 0 7px
+    }
+
+.tb-admin-toolbar-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 20px
+}
+
+.tb-admin-user {
+    font-size: 12px;
+    color: var(--text-muted);
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap
+}
+
+.tb-admin-theme {
+    font-size: 12px;
+    font-weight: 700
+}
+
+.tb-admin-content {
+    padding: 0 28px 42px;
+    max-width: 1700px;
+    margin: 0 auto
+}
+
+    .tb-admin-content .manage-page {
+        max-width: none;
+        padding: 0;
+        margin: 0
+    }
+
+.tb-admin-page-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 31px 0 23px
+}
+
+.tb-admin-kicker {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .2em;
+    color: var(--accent);
+    margin-bottom: 8px
+}
+
+.tb-admin-page-heading h1 {
+    font-size: clamp(24px,2.4vw,34px);
+    font-family: "Playfair Display",serif;
+    margin: 0 0 6px
+}
+
+.tb-admin-page-heading p {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin: 0
+}
+
+.tb-admin-heading-decoration {
+    width: 58px;
+    height: 58px;
+    display: grid;
+    place-items: center;
+    border-radius: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border-color);
+    color: var(--accent);
+    font-size: 24px
+}
+
+.tb-admin-content .manage-cards {
+    grid-template-columns: repeat(auto-fit,minmax(205px,1fr));
+    gap: 17px
+}
+
+.tb-admin-content .manage-card {
+    border: 1px solid var(--border-color);
+    border-left: 4px solid #bfa16b;
+    border-radius: 13px;
+    background: var(--surface);
+    box-shadow: 0 6px 22px #00000009;
+    padding: 23px;
+    text-decoration: none;
+    transition: transform .2s,box-shadow .2s
+}
+
+.tb-admin-content a.manage-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 26px #00000013
+}
+
+.tb-admin-content .manage-card strong {
+    color: var(--text-main);
+    font-size: clamp(23px,2.2vw,32px)
+}
+
+.tb-admin-content .manage-card span {
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 700
+}
+
+.tb-admin-content .manage-filter, .tb-admin-content .revenue-filter {
+    background: var(--surface);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 5px 22px #00000008;
+    margin-bottom: 20px
+}
+
+.tb-admin-content .manage-table-wrap, .tb-admin-content .revenue-panel {
+    border-radius: 14px;
+    overflow-x: auto;
+    border: 1px solid var(--border-color);
+    background: var(--surface);
+    box-shadow: 0 5px 22px #00000008
+}
+
+.tb-admin-content .manage-table {
+    width: 100%;
+    border-collapse: collapse
+}
+
+    .tb-admin-content .manage-table th {
+        background: var(--surface-soft);
+        color: var(--text-muted);
+        font-size: 11px;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        padding: 15px
+    }
+
+    .tb-admin-content .manage-table td {
+        padding: 15px;
+        border-bottom: 1px solid var(--border-color);
+        font-size: 12px
+    }
+
+    .tb-admin-content .manage-table tbody tr:hover {
+        background: var(--surface-soft)
+    }
+
+.tb-admin-content input, .tb-admin-content select, .tb-admin-content textarea {
+    background: var(--surface);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    max-width: 100%
+}
+
+.tb-admin-content button, .tb-admin-content .manage-btn {
+    border-radius: 9px
+}
+
+.tb-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: #07140eb5;
+    display: grid;
+    place-items: center;
+    padding: 18px;
+    backdrop-filter: blur(4px)
+}
+
+    .tb-modal-backdrop[hidden] {
+        display: none !important
+    }
+
+.tb-modal-dialog {
+    background: var(--surface);
+    color: var(--text-main);
+    border: 1px solid var(--border-color);
+    border-radius: 19px;
+    width: min(100%,430px);
+    padding: 32px;
+    text-align: center;
+    box-shadow: 0 28px 90px #0005;
+    animation: tb-modal-enter .2s ease
+}
+
+.tb-modal-symbol {
+    display: grid;
+    place-items: center;
+    margin: 0 auto 17px;
+    width: 62px;
+    height: 62px;
+    background: #d2b27725;
+    border: 1px solid #c9a86e66;
+    border-radius: 50%;
+    font-size: 26px;
+    color: var(--accent)
+}
+
+.tb-modal-dialog h2 {
+    font-size: 22px;
+    margin: 0 0 10px
+}
+
+.tb-modal-dialog p {
+    font-size: 13px;
+    color: var(--text-muted);
+    white-space: pre-line
+}
+
+.tb-modal-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 24px
+}
+
+    .tb-modal-actions button {
+        padding: 11px 23px;
+        border-radius: 9px;
+        font-weight: 700;
+        cursor: pointer
+    }
+
+.tb-modal-cancel {
+    border: 1px solid var(--border-color);
+    background: var(--surface-soft);
+    color: var(--text-main)
+}
+
+.tb-modal-accept {
+    border: 0;
+    background: #345b40;
+    color: #fff
+}
+
+.tb-modal-actions .tb-modal-accept:focus-visible {
+    outline: 3px solid #d4b47a
+}
+
+@keyframes tb-modal-enter {
+    from {
+        opacity: 0;
+        transform: translateY(14px) scale(.98)
+    }
+
+    to {
+        opacity: 1;
+        transform: none
+    }
+}
+
+@media(max-width:980px) {
+    .tb-admin-sidebar {
+        position: fixed;
+        transform: translateX(-100%);
+        transition: transform .2s
+    }
+
+        .tb-admin-sidebar.is-open {
+            transform: translateX(0)
+        }
+
+    .tb-admin-menu-toggle {
+        display: block
+    }
+
+    .tb-admin-content {
+        padding: 0 16px 28px
+    }
+
+    .tb-admin-toolbar {
+        padding: 12px 16px
+    }
+
+    .tb-admin-user {
+        display: none
+    }
+}
+
+@media(max-width:600px) {
+    .tb-admin-breadcrumb {
+        display: none
+    }
+
+    .tb-admin-page-heading {
+        padding: 23px 0
+    }
+
+    .tb-admin-heading-decoration {
+        display: none
+    }
+
+    .tb-admin-theme span {
+        display: none
+    }
+}
+
+/* Đồng nhất nhận diện TRÈS BOND; chữ nhỏ tăng độ dễ đọc */
+.tb-brand-image {
+    height: 44px;
+    width: 58px;
+    object-fit: contain;
+    flex: none
+}
+
+.tb-admin-sidebar-caption, .tb-admin-menu a, .tb-admin-sidebar-bottom a, .tb-admin-sidebar-bottom button {
+    font-size: 14px !important
+}
+
+.tb-admin-breadcrumb, .tb-admin-user, .manage-eyebrow, .manage-note, .manage-card span, .tb-admin-content small, .tb-admin-content label {
+    font-size: 14px !important
+}
+
+.tb-admin-content {
+    font-size: 15px;
+    line-height: 1.65
+}
+
+    .tb-admin-content input, .tb-admin-content select, .tb-admin-content button {
+        font-size: 15px
+    }
+
+    .tb-admin-content table {
+        font-size: 14px
+    }
+
+.tb-date-filter {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: end;
+    margin: 18px 0 22px
+}
+
+    .tb-date-filter label {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-weight: 600
+    }
+
+    .tb-date-filter input {
+        border: 1px solid #c6cec4;
+        border-radius: 10px;
+        padding: 9px 12px;
+        background: var(--tb-card,#fff);
+        color: inherit
+    }
+
+    .tb-date-filter button {
+        padding: 11px 19px;
+        border: 0;
+        border-radius: 10px;
+        background: #b9955b;
+        color: #1c291e;
+        font-weight: 700;
+        cursor: pointer
+    }
+
+.tb-dashboard-revenue {
+    margin-top: 28px
+}
+
+.tb-section-heading h2 {
+    font-family: 'Playfair Display',serif;
+    font-size: 28px;
+    margin: 4px 0
+}
+
+
+/* TRÈS BOND: only light/dark sidebar themes */
+html[data-theme="light"] .tb-admin-sidebar {
+    background: linear-gradient(160deg,#294d36,#183728 70%,#10271e) !important
+}
+
+html[data-theme="dark"] .tb-admin-sidebar {
+    background: linear-gradient(160deg,#18291f,#0e1c16 70%,#0a1410) !important
+}
+
+.tb-admin-logo .tb-brand-image {
+    width: 65px;
+    height: 65px;
+    object-fit: contain
+}
+
+.tb-admin-content .manage-table th, .tb-admin-content .manage-table td, .tb-admin-content .manage-card span, .tb-admin-toolbar, .tb-admin-menu a {
+    font-size: 14px !important
+}
+
+.tb-admin-sidebar-caption, .tb-admin-logo small {
+    font-size: 12px
+}
+
+.tb-dashboard-graphs {
+    display: grid;
+    grid-template-columns: minmax(0,1.6fr) minmax(270px,1fr);
+    gap: 18px;
+    margin-top: 22px
+}
+
+.tb-dashboard-graph {
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    background: var(--surface);
+    padding: 22px;
+    min-width: 0
+}
+
+    .tb-dashboard-graph h3 {
+        margin: 0 0 18px
+    }
+
+.tb-column-chart {
+    height: 240px;
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    overflow-x: auto;
+    padding-bottom: 22px
+}
+
+.tb-column {
+    height: 100%;
+    min-width: 44px;
+    flex: 1;
+    display: flex;
+    align-items: end;
+    flex-direction: column;
+    gap: 8px
+}
+
+.tb-column-bar {
+    width: 100%;
+    min-height: 2px;
+    background: linear-gradient(#d6b67b,#386449);
+    border-radius: 7px 7px 0 0
+}
+
+.tb-column-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    width: 100%;
+    text-align: center;
+    white-space: nowrap
+}
+
+.tb-donut {
+    width: min(220px,100%);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    margin: 0 auto 20px;
+    display: grid;
+    place-items: center
+}
+
+.tb-donut-hole {
+    width: 62%;
+    height: 62%;
+    border-radius: 50%;
+    background: var(--surface);
+    display: grid;
+    place-items: center;
+    text-align: center;
+    font-weight: 800
+}
+
+.tb-chart-legend {
+    display: grid;
+    gap: 9px
+}
+
+    .tb-chart-legend span {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 14px
+    }
+
+    .tb-chart-legend i {
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+        display: inline-block
+    }
+
+@media(max-width:850px) {
+    .tb-dashboard-graphs {
+        grid-template-columns: 1fr
+    }
+}
+
+.tb-admin-menu a, .tb-admin-sidebar a, .tb-admin-sidebar button {
+    font-size: 16px !important;
+    line-height: 1.55
+}
+
+.tb-dashboard-revenue {
+    margin-top: 12px !important;
+    padding-top: 0 !important
+}
+
+/* Dashboard: eliminate inherited min-height that pushed revenue below the fold. */
+.tb-admin-content .manage-page {
+    min-height: 0 !important;
+    height: auto !important;
+    padding-bottom: 0 !important;
+    margin-bottom: 0 !important;
+}
+
+    .tb-admin-content .manage-page + .tb-dashboard-revenue {
+        margin: 18px 0 0 !important;
+        padding: 0 !important;
+    }
+
+.tb-admin-content .tb-dashboard-revenue .manage-cards {
+    margin-top: 16px;
+}
+
+.tb-admin-content .tb-dashboard-graphs {
+    margin-top: 18px;
+}
+
+.tb-admin-content .tb-dashboard-graph {
+    min-height: 310px;
+}
+
+.tb-admin-content .tb-admin-sidebar a {
+    font-size: 16px;
+}

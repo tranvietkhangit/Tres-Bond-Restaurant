@@ -18,5 +18,19 @@ namespace API_Restaurant.Models
         [StringLength(500,
             ErrorMessage = "Yêu cầu đặc biệt không được vượt quá 500 ký tự")]
         public string? SpecialRequests { get; set; }
+
+        // Thông tin liên hệ (kiểm tra chi tiết trong AddReservation
+        // để trả message tiếng Việt thống nhất).
+        [StringLength(100)]
+        public string? ContactName { get; set; }
+
+        [StringLength(20)]
+        public string? ContactPhone { get; set; }
+
+        [StringLength(256)]
+        public string? ContactEmail { get; set; }
+
+        [Range(1, int.MaxValue)]
+        public int RestaurantTableId { get; set; }
     }
 }

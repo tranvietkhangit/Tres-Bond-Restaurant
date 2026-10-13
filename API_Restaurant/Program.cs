@@ -1,4 +1,5 @@
 ﻿using System.Text;
+using PayOS;
 using API_Restaurant.Data;
 using API_Restaurant.Middlewares;
 using API_Restaurant.Models;
@@ -46,7 +47,26 @@ try
 
     // Email SMTP service
     builder.Services.AddTransient<EmailService>();
+    builder.Services.AddTransient<InvoiceReceiptService>();
+    // PayOS configuration
+    var payOsClientId = builder.Configuration["PayOS:ClientId"];
+    var payOsApiKey = builder.Configuration["PayOS:ApiKey"];
+    var payOsChecksumKey = builder.Configuration["PayOS:ChecksumKey"];
 
+    if (string.IsNullOrWhiteSpace(payOsClientId) ||
+        string.IsNullOrWhiteSpace(payOsApiKey) ||
+        string.IsNullOrWhiteSpace(payOsChecksumKey))
+    {
+        throw new InvalidOperationException(
+            "Thiếu cấu hình PayOS trong User Secrets.");
+    }
+
+    builder.Services.AddSingleton(_ =>
+        new PayOSClient(
+            payOsClientId,
+            payOsApiKey,
+            payOsChecksumKey));
+    builder.Services.AddScoped<BookingPaymentService>();
     // JWT
     var jwtSettings = builder.Configuration.GetSection("Jwt");
 
@@ -109,7 +129,7 @@ try
 
     builder.Services.AddControllers();
     builder.Services.AddEndpointsApiExplorer();
-
+    builder.Services.AddHostedService<BookingExpirationService>();
     builder.Services.AddSwaggerGen(options =>
     {
         options.AddSecurityDefinition("Bearer",

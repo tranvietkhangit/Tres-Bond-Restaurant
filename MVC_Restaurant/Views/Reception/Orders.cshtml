@@ -1,0 +1,60 @@
+﻿@model MVC_Restaurant.Models.Manage.ReceptionOrderViewModel
+@{
+    ViewData["Title"] = "Ghi nhận gọi món"; ViewData["PageTitle"] = "Gọi món tại bàn";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/manage.css" asp-append-version="true" />
+}
+<div class="manage-page">
+    <partial name="_ReceptionNav" />
+    <h2>Phiên dùng bữa #@Model.SessionId</h2>
+    <p>Ghi nhận món phát sinh bằng cách chọn món và số lượng. Mỗi lần thêm tạo một order mới để giữ lịch sử.</p>
+    @if (Model.Error != null)
+    {
+        <div class="manage-alert manage-alert-error">@Model.Error</div>
+    }
+    <form asp-action="AddMultipleOrders" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="sessionId" value="@Model.SessionId" />
+        <table style="width:100%;margin:18px 0">
+            <thead><tr><th style="text-align:left">Món</th><th>Giá</th><th>Số lượng</th></tr></thead>
+            <tbody>
+                @foreach (var item in Model.Menus)
+                {
+                    <tr><td>@item.Name</td><td>@item.Price.ToString("N0") ₫</td><td><input type="hidden" name="menuId" value="@item.Id" /><input type="number" name="quantity" min="0" max="100" value="0" style="width:85px" aria-label="Số lượng @item.Name" /></td></tr>
+                }
+            </tbody>
+        </table>
+        <button class="manage-btn manage-btn-primary" type="submit">Gửi order nhiều món</button>
+    </form>
+    <h3>Danh sách order</h3>
+    @foreach (var order in Model.Orders)
+    {
+        <div class="manage-card" style="display:block;margin:12px 0;padding:18px">
+            <strong>Order #@order.Id — @order.Status — @order.TotalAmount.ToString("N0") ₫</strong>
+            <ul>@foreach (var item in order.Items) {
+            <li>@item.MenuName × @item.Quantity — @item.Subtotal.ToString("N0") ₫</li>
+        }
+</ul>
+        @if (order.Status == "Pending" || order.Status == "Preparing")
+        {
+            <form asp-action="OrderStatus" method="post" class="manage-inline-form">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="sessionId" value="@Model.SessionId" />
+                <input type="hidden" name="orderId" value="@order.Id" />
+                @if (order.Status == "Pending")
+                {
+                    <button name="status" value="Preparing" class="manage-btn">Bắt đầu chế biến</button>
+                }
+                @if (order.Status == "Preparing")
+                {
+                    <button name="status" value="Served" class="manage-btn manage-btn-primary">Đã phục vụ</button>
+                }
+                <button name="status" value="Cancelled" class="manage-btn">Hủy order</button>
+            </form>
+        }
+    </div>
+        }
+    <a asp-action="CheckoutPreview" asp-route-sessionId="@Model.SessionId" class="manage-btn manage-btn-primary">Xem hóa đơn tạm tính</a>
+    <a asp-action="Tables" class="manage-btn">Trở về sơ đồ bàn</a>
+</div>

@@ -1,4 +1,5 @@
-﻿<!DOCTYPE html>
+﻿@inject MVC_Restaurant.Services.CustomerDiningVisibilityService DiningVisibility
+<!DOCTYPE html>
 <html lang="vi" data-theme="light">
 <head>
     <meta charset="utf-8" />
@@ -89,15 +90,6 @@
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link @(currentController == "Reservations" ? "active" : "")"
-                               asp-controller="Reservations"
-                               asp-action="Create"
-                               aria-current="@(currentController == "Reservations" ? "page" : null)">
-                                Đặt bàn
-                            </a>
-                        </li>
-
-                        <li class="nav-item">
                             <a class="nav-link @(currentController == "Home" && currentAction == "About" ? "active" : "")"
                                asp-controller="Home"
                                asp-action="About"
@@ -117,7 +109,7 @@
                     </ul>
 
                     <div class="navbar-actions">
-                   
+
                         <div class="dropdown profile-dropdown">
                             <button class="btn btn-profile dropdown-toggle"
                                     type="button"
@@ -151,6 +143,42 @@
                                             Thông tin cá nhân
                                         </a>
                                     </li>
+
+                                    @if (User.IsInRole("Customer"))
+                                    {
+                                        <li>
+                                            <a class="dropdown-item"
+                                               asp-controller="Booking"
+                                               asp-action="MyReservations">
+                                                <i class="bi bi-calendar-check me-2"></i>
+                                                Đặt bàn của tôi
+                                            </a>
+                                        </li>
+                                    }
+
+                                    @if (User.IsInRole("Admin"))
+                                    {
+                                        <li>
+                                            <a class="dropdown-item"
+                                               asp-controller="Manage"
+                                               asp-action="Index">
+                                                <i class="bi bi-speedometer2 me-2"></i>
+                                                Quản trị nhà hàng
+                                            </a>
+                                        </li>
+                                    }
+
+                                    @if (User.IsInRole("Admin") || User.IsInRole("Receptionist"))
+                                    {
+                                        <li>
+                                            <a class="dropdown-item"
+                                               asp-controller="Reception"
+                                               asp-action="Index">
+                                                <i class="bi bi-person-badge me-2"></i>
+                                                Khu vực lễ tân
+                                            </a>
+                                        </li>
+                                    }
 
                                     <li><hr class="dropdown-divider" /></li>
 
@@ -193,10 +221,14 @@
                             <span id="themeIcon" aria-hidden="true">☾</span>
                         </button>
                         <a class="btn btn-booking"
-                           asp-controller="Reservations"
-                           asp-action="Create">
+                           asp-controller="Booking"
+                           asp-action="Index">
                             Đặt bàn ngay
                         </a>
+                        @if (await DiningVisibility.CanOrderAsync())
+                        {
+                            <a class="btn btn-booking ms-2" asp-controller="CustomerOrders" asp-action="Index">Đặt món online</a>
+                        }
                     </div>
                 </div>
             </div>
@@ -262,11 +294,6 @@
                         <li>
                             <a asp-controller="Menus" asp-action="Index">
                                 Thực đơn
-                            </a>
-                        </li>
-                        <li>
-                            <a asp-controller="Reservations" asp-action="Create">
-                                Đặt bàn
                             </a>
                         </li>
                         <li>

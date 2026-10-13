@@ -1,0 +1,136 @@
+﻿@model MVC_Restaurant.Models.Manage.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Quản lý nhà hàng";
+    ViewData["PageTitle"] = "Tổng quan hôm nay";
+    var today = DateTime.Today.ToString("yyyy-MM-dd");
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/manage.css" asp-append-version="true" />
+}
+
+<div class="manage-page tb-dashboard-summary">
+    <partial name="_ManageNav" />
+
+    @if (Model.Error != null)
+    {
+        <div class="manage-alert manage-alert-error" role="alert">@Model.Error</div>
+    }
+    else
+    {
+        <div class="manage-cards">
+            <a class="manage-card"
+               asp-action="Reservations"
+               asp-route-date="@today">
+                <span>Lượt đặt hôm nay</span>
+                <strong>@Model.TodayTotal</strong>
+            </a>
+            <a class="manage-card"
+               asp-action="Reservations"
+               asp-route-status="Confirmed"
+               asp-route-date="@today">
+                <span>Đã xác nhận, chờ khách đến</span>
+                <strong>@Model.TodayConfirmed</strong>
+            </a>
+            <a class="manage-card"
+               asp-action="Reservations"
+               asp-route-status="CheckedIn"
+               asp-route-date="@today">
+                <span>Khách đã đến</span>
+                <strong>@Model.TodayCheckedIn</strong>
+            </a>
+            <a class="manage-card"
+               href="@Url.Action("Reservations", "Manage")?status=Pending&date=">
+                <span>Chờ thanh toán cọc</span>
+                <strong>@Model.PendingDeposit</strong>
+            </a>
+            <a class="manage-card"
+               asp-action="Transactions"
+               asp-route-status="Pending">
+                <span>Giao dịch đang chờ</span>
+                <strong>@Model.PendingPayments</strong>
+            </a>
+            <a class="manage-card @(Model.ReconciliationCount > 0 ? "is-warn" : "")"
+               asp-action="Transactions"
+               asp-route-kind="reconcile">
+                <span>Cần đối soát</span>
+                <strong>@Model.ReconciliationCount</strong>
+            </a>
+        </div>
+
+        @if (Model.ReconciliationCount > 0)
+        {
+            <p class="manage-note">
+                Có giao dịch mà PayOS báo đã nhận tiền nhưng hệ thống không tự
+                xác nhận được (thanh toán đến muộn hoặc đặt bàn đã hủy).
+                Vui lòng kiểm tra tại mục Giao dịch.
+            </p>
+        }
+    }
+</div>
+
+<section class="tb-dashboard-revenue" aria-labelledby="revenueTitle">
+    <div class="tb-section-heading"><div><span class="manage-eyebrow">BÁO CÁO TÀI CHÍNH</span><h2 id="revenueTitle">Doanh thu nhà hàng</h2></div></div>
+    <form asp-controller="Manage" asp-action="Index" method="get" class="tb-date-filter">
+        <label>Từ ngày <input type="date" name="from" value="@ViewBag.RevenueFrom" /></label>
+        <label>Đến ngày <input type="date" name="to" value="@ViewBag.RevenueTo" /></label>
+        <button type="submit">Lọc doanh thu</button>
+    </form>
+    <div class="manage-cards">
+        <div class="manage-card"><span>Doanh thu thuần</span><strong>@Model.Revenue.TotalRevenue.ToString("N0") ₫</strong></div>
+        <div class="manage-card"><span>Tiền cọc đã thu</span><strong>@Model.Revenue.DepositRevenue.ToString("N0") ₫</strong></div>
+        <div class="manage-card"><span>Thanh toán hóa đơn</span><strong>@Model.Revenue.InvoiceRevenue.ToString("N0") ₫</strong></div>
+        <div class="manage-card"><span>Giao dịch thành công</span><strong>@Model.Revenue.SuccessfulTransactions</strong></div>
+    </div>
+    @{
+        var chartDays = Model.Revenue.Days;
+        var maxRevenue = chartDays.Count > 0 ? chartDays.Max(x => x.Amount) : 0m;
+        var statusPalette = new[] { "#2c6b48", "#d2ac6c", "#658aa0", "#bb685b", "#8a76ad", "#9c9c9c" };
+        var statusNames = new Dictionary<string, string> { ["Pending"] = "Chờ cọc", ["Confirmed"] = "Đã xác nhận", ["CheckedIn"] = "Đã check-in", ["Completed"] = "Hoàn tất", ["Cancelled"] = "Đã hủy", ["Expired"] = "Hết hạn" };
+        var statusRows = Model.ReservationStatusCounts.OrderByDescending(x => x.Value).ToList();
+        var statusTotal = statusRows.Sum(x => x.Value);
+        var offset = 0d;
+        var slices = new List<string>();
+        for (int i = 0; i < statusRows.Count; i++)
+        {
+            var end = offset + (statusTotal == 0 ? 0 : statusRows[i].Value * 100d / statusTotal);
+            slices.Add($"{statusPalette[i % statusPalette.Length]} {offset.ToString(System.Globalization.CultureInfo.InvariantCulture)}% {end.ToString(System.Globalization.CultureInfo.InvariantCulture)}%");
+            offset = end;
+        }
+        var donutBackground = statusTotal == 0 ? "#dadada" : "conic-gradient(" + string.Join(",", slices) + ")";
+    }
+    <div class="tb-dashboard-graphs">
+        <section class="tb-dashboard-graph" aria-label="Biểu đồ cột doanh thu">
+            <h3>Doanh thu theo ngày</h3>
+            <div class="tb-column-chart">
+                @foreach (var day in chartDays)
+                {
+                    var height = maxRevenue > 0 ? (day.Amount / maxRevenue * 100m) : 0m;
+                    <div class="tb-column" title="@day.Day.ToString("dd/MM/yyyy"): @day.Amount.ToString("N0") ₫">
+                        <strong>@day.Amount.ToString("N0")</strong>
+                        <div class="tb-column-bar" style="height:@height.ToString(System.Globalization.CultureInfo.InvariantCulture)%"></div>
+                        <span class="tb-column-label">@day.Day.ToString("dd/MM")</span>
+                    </div>
+                }
+            </div>
+            @if (chartDays.Count == 0)
+            {
+                <p>Chưa có doanh thu trong khoảng thời gian này.</p>
+            }
+        </section>
+        <section class="tb-dashboard-graph" aria-label="Biểu đồ tròn trạng thái đặt bàn">
+            <h3>Tỷ lệ trạng thái đặt bàn</h3>
+            <div class="tb-donut" style="background:@donutBackground"><div class="tb-donut-hole">@statusTotal lượt</div></div>
+            <div class="tb-chart-legend">
+                @for (var i = 0; i < statusRows.Count; i++)
+                {
+                    var row = statusRows[i]; var percentage = statusTotal == 0 ? 0 : row.Value * 100d / statusTotal;
+                    <span><i style="background:@statusPalette[i % statusPalette.Length]"></i>@(statusNames.TryGetValue(row.Key, out var name) ? name : row.Key): @row.Value (@percentage.ToString("0.#")%)</span>
+                }
+            </div>
+            <p class="manage-note">Tỷ lệ tính trên tất cả đơn đặt bàn hiện có.</p>
+        </section>
+    </div>
+    <p class="manage-note">Thống kê dựa trên giao dịch thành công và trừ giao dịch hoàn tiền. Doanh thu hóa đơn chưa bao gồm những khoản chưa thanh toán.</p>
+</section>

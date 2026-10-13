@@ -1,0 +1,9 @@
+﻿<div class="tb-admin-page-heading"><div><div class="tb-admin-kicker">TRÈS BOND / ADMIN</div><h1>@ViewData["PageTitle"]</h1><p>Quản lý và theo dõi hoạt động nhà hàng một cách thuận tiện.</p></div><div class="tb-admin-heading-decoration"><i class="bi bi-stars"></i></div></div>
+@if (TempData["ManageSuccess"] is string ok)
+{
+	<div class="manage-alert manage-alert-success" role="status" data-admin-notice="success">@ok</div>
+}
+@if (TempData["ManageError"] is string err)
+{
+	<div class="manage-alert manage-alert-error" role="alert" data-admin-notice="error">@err</div>
+}

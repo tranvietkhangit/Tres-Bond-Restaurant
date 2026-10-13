@@ -1,0 +1,91 @@
+﻿@model MVC_Restaurant.Models.Manage.ReceptionTablesViewModel
+
+@{
+    ViewData["Title"] = "Tình trạng bàn | Lễ tân";
+    ViewData["PageTitle"] = "Tình trạng bàn";
+    var returnUrl = $"{Context.Request.Path}{Context.Request.QueryString}";
+
+    string StatusText(MVC_Restaurant.Models.Manage.ManageTableRow t) =>
+        !t.IsActive ? "Ngừng hoạt động" : t.Status switch
+        {
+            "Available" => "Sẵn sàng",
+            "Reserved" => "Đã giữ chỗ",
+            "Occupied" => "Đang phục vụ",
+            _ => t.Status
+        };
+
+    string StatusCss(MVC_Restaurant.Models.Manage.ManageTableRow t) =>
+        !t.IsActive ? "inactive" : t.Status.ToLowerInvariant();
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/manage.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/reception-floor.css" asp-append-version="true" />
+}
+
+<div class="manage-page">
+    <partial name="_ReceptionNav" />
+
+    @if (Model.Error != null)
+    {
+        <div class="manage-alert manage-alert-error" role="alert">@Model.Error</div>
+    }
+    else if (Model.Tables.Count == 0)
+    {
+        <div class="manage-empty">Chưa có dữ liệu bàn.</div>
+    }
+    else
+    {
+        <p class="manage-note">
+            Tình trạng dưới đây là dữ liệu hệ thống ghi nhận khi check-in,
+            thanh toán thành công hoặc hủy đặt bàn. Bàn "Sẵn sàng" chỉ có nghĩa là
+            hệ thống chưa ghi nhận khách đang ngồi hoặc đang giữ chỗ.
+        </p>
+
+        <section class="tb-reception-plan" aria-label="Sơ đồ tình trạng bàn">
+            <header><h2>Sơ đồ nhà hàng</h2><p>Vị trí bàn được lấy từ sơ đồ đặt bàn hiện tại. Chọn bàn để xem chi tiết phía dưới.</p></header>
+            <div class="tb-reception-plan-stage">
+                <span class="tb-plan-door">LỐI VÀO</span>
+                @foreach (var t in Model.Tables)
+                {
+                    var active = Model.ActiveSessions.FirstOrDefault(x => x.RestaurantTableId == t.Id);
+                    var status = !t.IsActive ? "inactive" : active != null ? "occupied" : t.Status.ToLowerInvariant();
+                    <a class="tb-plan-table tb-plan-@status" href="#reception-table-@t.Id"
+                       style="left:@(t.PositionX.ToString(System.Globalization.CultureInfo.InvariantCulture))%;top:@(t.PositionY.ToString(System.Globalization.CultureInfo.InvariantCulture))%"
+                       title="@t.TableName · @StatusText(t)" aria-label="@t.TableName, @StatusText(t)">
+                        <strong>@t.TableName</strong><small>@t.Capacity chỗ</small>
+                    </a>
+                }
+            </div>
+            <div class="tb-plan-legend"><span>🟢 Sẵn sàng</span><span>🟠 Đã giữ</span><span>🔴 Đang phục vụ</span><span>⚫ Ngừng hoạt động</span></div>
+        </section>
+
+        <div class="table-status-grid">
+            @foreach (var t in Model.Tables)
+            {
+                var session = Model.ActiveSessions.FirstOrDefault(s => s.RestaurantTableId == t.Id);
+
+                <article id="reception-table-@t.Id" class="table-status table-status-@StatusCss(t)">
+                    <header>
+                        <strong>@t.TableName</strong>
+                        <span class="manage-badge manage-badge-@StatusCss(t)">@StatusText(t)</span>
+                    </header>
+                    <p>@t.Capacity chỗ</p>
+
+                    @if (session != null)
+                    {
+                        <p class="manage-muted">
+                            Đang phục vụ: @(session.CustomerName ?? "Khách")<br />
+                            Từ @UiHelpers.Dt(session.StartedAt)
+                        </p>
+                        <p><a asp-action="Orders" asp-route-sessionId="@session.Id" class="manage-btn manage-btn-primary">Gọi món / Thêm món</a></p>
+                        <p>
+                            <a asp-action="CheckoutPreview" asp-route-sessionId="@session.Id"
+                               class="manage-btn manage-btn-sm manage-btn-primary">Thanh toán</a>
+                        </p>
+                    }
+                </article>
+            }
+        </div>
+    }
+</div>

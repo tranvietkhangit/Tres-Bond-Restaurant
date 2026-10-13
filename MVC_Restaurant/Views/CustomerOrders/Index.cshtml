@@ -1,0 +1,122 @@
+﻿@model MVC_Restaurant.Models.Manage.CustomerOrderViewModel
+@{
+    ViewData["Title"] = "Đặt món online";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/menu-live.css" asp-append-version="true" />
+}
+<section class="tb-menu-live">
+    <header class="tb-menu-hero"><span>TRÈS BOND · RESTAURANT & DINING</span><h1>Đặt món online</h1><p>Chọn món trực tiếp từ thực đơn nhà hàng.</p></header>
+    @if (TempData["OrderSuccess"] != null)
+    {
+        <div class="alert alert-success" role="status">@TempData["OrderSuccess"]</div>
+    }
+    @if (TempData["OrderError"] != null)
+    {
+        <div class="alert alert-danger" role="alert">@TempData["OrderError"]</div>
+    }
+    @if (Model.Error != null)
+    {
+        <div class="alert alert-warning" role="alert">@Model.Error</div>
+    }
+    @if (Model.SessionId == 0)
+    {
+        <div class="container py-4">
+            <p>Chưa có phiên dùng bữa đang hoạt động. Lễ tân cần check-in trước khi bạn có thể đặt món.</p>
+            <a asp-controller="Booking" asp-action="Index" class="btn btn-primary">Đặt bàn</a>
+        </div>
+    }
+    else
+    {
+        <p class="text-center py-3">Bàn <strong>@Model.Sessions[0].TableName</strong> · Phiên #@Model.SessionId</p>
+        <div class="tb-menu-tools">
+            <input id="menuSearch" type="search" placeholder="Tìm món ăn hoặc đồ uống..." aria-label="Tìm món" />
+            <select id="menuCategory" aria-label="Lọc danh mục">
+                <option value="">Tất cả danh mục</option>
+                @foreach (var category in Model.Menus.Select(x => x.Category?.Name ?? "Khác").Distinct())
+                {
+                    <option value="@category">@category</option>
+                }
+            </select>
+        </div>
+        <form asp-action="PlaceOrder" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="sessionId" value="@Model.SessionId" />
+            <div id="menuGrid">
+                @foreach (var group in Model.Menus.GroupBy(x => x.Category?.Name ?? "Khác"))
+                {
+                    <section class="tb-menu-section">
+                        <div class="tb-menu-section-title"><span>✦</span><h2>@group.Key</h2><span>✦</span></div>
+                        <div class="tb-menu-grid">
+                            @foreach (var item in group)
+                            {
+                                <article class="tb-menu-card" data-name="@item.Name.ToLowerInvariant()" data-category="@group.Key">
+                                    <a asp-controller="Menus" asp-action="Details" asp-route-id="@item.Id" class="tb-menu-photo">
+                                        @if (!string.IsNullOrWhiteSpace(item.ImageUrl))
+                                        {
+                                            <img src="@item.ImageUrl"
+                                                 alt="@item.Name"
+                                                 loading="eager"
+                                                 style="display:block !important;
+                            width:100% !important;
+                            height:220px !important;
+                            object-fit:cover !important;
+                            opacity:1 !important;
+                            visibility:visible !important;" />
+                                            <small style="display:block; color:red; overflow-wrap:anywhere;">
+                                                @item.ImageUrl
+                                            </small>
+                                        }
+                                        else
+                                        {
+
+                                            <span class="tb-menu-placeholder">TRÈS BOND</span>
+                                        }
+                                    </a>
+                                    <div class="tb-menu-card-body">
+                                        <span class="tb-menu-category">@group.Key</span>
+                                        <div class="tb-menu-item-title"><h3><a asp-controller="Menus" asp-action="Details" asp-route-id="@item.Id">@item.Name</a></h3><span class="tb-menu-leader"></span><strong>@item.Price.ToString("N0") ₫</strong></div>
+                                        <p>@item.Description</p>
+                                        <input type="hidden" name="menuId" value="@item.Id" />
+                                        <label for="qty-@item.Id">Số lượng</label>
+                                        <input id="qty-@item.Id" type="number" name="quantity" value="0" min="0" max="100" style="width:78px;padding:6px;margin:8px" />
+                                    </div>
+                                </article>
+                            }
+                        </div>
+                    </section>
+                }
+            </div>
+            <div class="text-center py-4"><button type="submit" class="btn btn-primary btn-lg">Gửi đơn đặt món</button></div>
+        </form>
+        <section class="container py-4">
+            <h2>Các đơn đã gọi</h2>
+            @if (!Model.Orders.Any())
+            {
+                <p>Bạn chưa gọi món.</p>
+            }
+            @foreach (var order in Model.Orders)
+            {
+                <article class="card p-3 mb-3">
+                    <strong>Đơn #@order.Id · @order.Status · @order.TotalAmount.ToString("N0") ₫</strong>
+                    <ul>
+                        @foreach (var line in order.Items)
+                        {
+                            <li>@line.MenuName × @line.Quantity — @line.Subtotal.ToString("N0") ₫</li>
+                        }
+                    </ul>
+                </article>
+            }
+        </section>
+    }
+</section>
+@section Scripts {
+    <script>
+        (() => { const q = document.getElementById('menuSearch'), c = document.getElementById('menuCategory');
+        if (!q || !c) return;
+        function filter() { const term = q.value.trim().toLocaleLowerCase('vi');
+        document.querySelectorAll('.tb-menu-card').forEach(el => el.hidden = !(el.dataset.name.includes(term) && (!c.value || el.dataset.category === c.value)));
+        document.querySelectorAll('.tb-menu-section').forEach(el => el.hidden = !Array.from(el.querySelectorAll('.tb-menu-card')).some(card => !card.hidden)); }
+        q.addEventListener('input', filter); c.addEventListener('change', filter); })();
+    </script>
+}

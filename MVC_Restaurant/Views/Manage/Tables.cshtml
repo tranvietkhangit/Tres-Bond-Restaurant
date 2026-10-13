@@ -1,0 +1,63 @@
+﻿@model MVC_Restaurant.Models.Manage.TableAdminViewModel
+
+@{
+    ViewData["Title"] = "Quản lý bàn ăn";
+    ViewData["PageTitle"] = "Quản lý bàn ăn";
+
+    string StatusText(string s) => s switch
+    {
+        "Available" => "Sẵn sàng",
+        "Reserved" => "Đã giữ chỗ",
+        "Occupied" => "Đang phục vụ",
+        _ => s
+    };
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/manage.css" asp-append-version="true" />
+}
+
+<div class="manage-page">
+    <partial name="_ManageNav" />
+
+    <p class="manage-note">
+        Admin chỉ chỉnh sức chứa và bật/tắt hoạt động của bàn. Trạng thái bàn
+        do quy trình check-in, kết thúc bữa ăn và hủy đặt bàn cập nhật; vị trí
+        trên sơ đồ không đổi ở màn hình này.
+    </p>
+
+    @if (Model.Error != null)
+    {
+        <div class="manage-alert manage-alert-error" role="alert">@Model.Error</div>
+    }
+    else if (Model.Tables.Count == 0)
+    {
+        <div class="manage-empty">Chưa có dữ liệu bàn.</div>
+    }
+    else
+    {
+        <form asp-action="TablesSaveAll" method="post">
+            @Html.AntiForgeryToken()
+            <p class="manage-note">Tiền cọc để trống = dùng mức mặc định. Cọc riêng áp dụng cho các lượt đặt mới.</p>
+            <div class="manage-table-wrap">
+                <table class="manage-table">
+                    <thead><tr><th>Bàn</th><th>Trạng thái</th><th>Sức chứa</th><th>Hoạt động</th><th>Tiền cọc riêng (₫)</th></tr></thead>
+                    <tbody>
+                        @for (int i = 0; i < Model.Tables.Count; i++)
+                        {
+                            var t = Model.Tables[i];
+                            <tr>
+                                <td><strong>@t.TableName</strong><input type="hidden" name="tables[@i].Id" value="@t.Id" /></td>
+                                <td><span class="manage-badge">@StatusText(t.Status)</span></td>
+                                <td><input type="number" name="tables[@i].Capacity" value="@t.Capacity" min="1" max="12" required aria-label="Sức chứa @t.TableName" /></td>
+                                <td><input type="hidden" name="tables[@i].IsActive" value="false" /><input type="checkbox" name="tables[@i].IsActive" value="true" checked="@t.IsActive" aria-label="Hoạt động @t.TableName" /></td>
+                                <td><input type="number" name="tables[@i].DepositAmount" value="@(t.DepositAmount?.ToString(System.Globalization.CultureInfo.InvariantCulture))" min="1000" step="1000" placeholder="Mặc định" aria-label="Tiền cọc @t.TableName" /></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <button class="manage-btn manage-btn-primary" type="submit" style="margin-top:20px">Lưu tất cả bàn</button>
+        </form>
+    }
+</div>

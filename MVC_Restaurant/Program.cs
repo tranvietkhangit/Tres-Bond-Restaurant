@@ -22,7 +22,9 @@ builder.Services.AddHttpClient("RestaurantAPI", client =>
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<RestaurantApiService>();
+builder.Services.AddScoped<CustomerDiningVisibilityService>();
 builder.Services
     .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>

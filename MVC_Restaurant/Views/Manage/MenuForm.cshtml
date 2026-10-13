@@ -1,0 +1,92 @@
+﻿@model MVC_Restaurant.Models.Manage.MenuFormViewModel
+
+@{
+    var title = ViewData["FormTitle"] as string ?? "Món ăn";
+    ViewData["Title"] = title;
+    ViewData["PageTitle"] = title;
+    var isEdit = Model.Id > 0;
+    var postUrl = isEdit
+        ? Url.Action("MenuEdit", new { id = Model.Id })
+        : Url.Action("MenuCreate");
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/manage.css" asp-append-version="true" />
+}
+
+<div class="manage-page">
+    <partial name="_ManageNav" />
+
+    @if (Model.Error != null)
+    {
+        <div class="manage-alert manage-alert-error" role="alert">@Model.Error</div>
+    }
+
+    <form method="post"
+          enctype="multipart/form-data"
+          class="manage-form"
+          action="@postUrl">
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="ModelOnly" class="manage-alert manage-alert-error"></div>
+
+        <div class="manage-field">
+            <label asp-for="Name">Tên món *</label>
+            <input asp-for="Name" maxlength="150" />
+            <span asp-validation-for="Name" class="manage-field-error"></span>
+        </div>
+
+        <div class="manage-field">
+            <label asp-for="CategoryId">Danh mục *</label>
+            <select asp-for="CategoryId">
+                <option value="0">— Chọn danh mục —</option>
+                @foreach (var c in Model.Categories)
+                {
+                    <option value="@c.Id" selected="@(Model.CategoryId == c.Id)">
+                        @c.Name (@(c.Type == "Drink" ? "Đồ uống" : "Món ăn"))
+                    </option>
+                }
+            </select>
+            <span asp-validation-for="CategoryId" class="manage-field-error"></span>
+        </div>
+
+        <div class="manage-field">
+            <label asp-for="Price">Giá (₫) *</label>
+            <input asp-for="Price" type="number" min="1" step="1" />
+            <span asp-validation-for="Price" class="manage-field-error"></span>
+        </div>
+
+        <div class="manage-field">
+            <label asp-for="Description">Mô tả</label>
+            <textarea asp-for="Description" maxlength="1000" rows="4"></textarea>
+            <span asp-validation-for="Description" class="manage-field-error"></span>
+        </div>
+
+        <div class="manage-field">
+            <label for="imageFile">Ảnh món (JPG, PNG, WEBP, tối đa 5 MB)</label>
+            @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+            {
+                <img class="manage-thumb manage-thumb-lg" src="@(Model.ApiBase + Model.ImageUrl)" alt="Ảnh hiện tại" />
+                <small class="manage-muted">Chọn ảnh mới để thay thế ảnh hiện tại.</small>
+            }
+            <input id="imageFile" name="imageFile" type="file"
+                   accept="image/jpeg,image/png,image/webp" />
+        </div>
+
+        <label class="manage-check">
+            <input asp-for="IsAvailable" type="checkbox" />
+            <span>Đang phục vụ</span>
+        </label>
+
+        <div class="manage-form-actions">
+            <button type="submit" class="manage-btn manage-btn-primary">
+                @(isEdit ? "Lưu thay đổi" : "Thêm món")
+            </button>
+            <a class="manage-btn" asp-action="Menus">Quay lại</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -66,7 +66,7 @@
                     @(Model.IsAvailable ? "is-available" : "is-unavailable")">
                     <span class="availability-dot"></span>
 
-                    @(Model.IsAvailable
+                    @(Model.IsAvailable         
                                         ? "Đang phục vụ"
                                         : "Tạm ngừng phục vụ")
                 </div>
@@ -81,52 +81,8 @@
             </div>
         </section>
 
-        <section class="menu-detail-extra">
-            <article class="menu-detail-card">
-                <div class="menu-detail-card-icon">
-                    <i class="bi bi-flower1"
-                       aria-hidden="true"></i>
-                </div>
-
-                <div>
-                    <h2>Nguyên liệu</h2>
-
-                    @if (!string.IsNullOrWhiteSpace(Model.Ingredients))
-                    {
-                        <p>@Model.Ingredients</p>
-                    }
-                    else
-                    {
-                        <p class="menu-detail-muted">
-                            Thông tin nguyên liệu đang được cập nhật.
-                        </p>
-                    }
-                </div>
-            </article>
-
-            <article class="menu-detail-card">
-                <div class="menu-detail-card-icon">
-                    <i class="bi bi-exclamation-circle"
-                       aria-hidden="true"></i>
-                </div>
-
-                <div>
-                    <h2>Thông tin dị ứng</h2>
-
-                    @if (!string.IsNullOrWhiteSpace(Model.Allergens))
-                    {
-                        <p>@Model.Allergens</p>
-                    }
-                    else
-                    {
-                        <p class="menu-detail-muted">
-                            Vui lòng liên hệ nhà hàng để xác nhận
-                            thông tin dị ứng trước khi sử dụng món ăn.
-                        </p>
-                    }
-                </div>
-            </article>
-        </section>
+        @* Các trường Ingredients/Allergens chưa tồn tại trong entity Menu/API hiện tại.
+           Không hiển thị thông tin cố định giả định về nguyên liệu hoặc dị ứng. *@
 
         <footer class="menu-detail-footer">
             <p>

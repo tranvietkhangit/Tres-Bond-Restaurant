@@ -1,509 +1,94 @@
-﻿@{
-    ViewData["Title"] = "Thực đơn";
+﻿@inject MVC_Restaurant.Services.CustomerDiningVisibilityService DiningVisibility
+@model List<MVC_Restaurant.Models.Manage.ManageMenuRow>
+@{
+    ViewData["Title"] = "Thực đơn TRÈS BOND";
 }
-
 @section Styles {
-    <link rel="stylesheet"
-          href="~/css/menu.css"
-          asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/menu-live.css" asp-append-version="true" />
 }
-
-<section class="menu-page">
-    <div class="container menu-container">
-
-        <!-- HEADER -->
-        <header class="menu-header">
-            <div class="menu-header-brand">
-                <span class="menu-brand-name">TRÈS BOND</span>
-                <span class="menu-brand-subtitle">RESTAURANT & DINING</span>
-            </div>
-
-            <div class="menu-header-note">
-                <span>THỰC ĐƠN</span>
-                <span>Được chuẩn bị với sự tận tâm</span>
-            </div>
-        </header>
-
-        <!-- TITLE -->
-        <section class="menu-intro">
-            <span class="menu-eyebrow">A CELEBRATION OF TASTE</span>
-            <h1>Một hành trình<br /><em>của hương vị.</em></h1>
-            <p>
-                Khám phá những sáng tạo ẩm thực được chăm chút
-                từ nguyên liệu đến cách trình bày, dành riêng cho
-                những khoảnh khắc đáng nhớ.
-            </p>
-        </section>
-
-        <!-- SEARCH + CATEGORY FILTER -->
-        <section class="menu-toolbar" aria-label="Tìm kiếm và lọc món ăn">
-            <div class="menu-search">
-                <i class="bi bi-search" aria-hidden="true"></i>
-
-                <label class="visually-hidden" for="menuSearch">
-                    Tìm kiếm món ăn
-                </label>
-
-                <input type="search"
-                       id="menuSearch"
-                       placeholder="Bạn đang tìm món gì?"
-                       autocomplete="off" />
-
-                <button type="button"
-                        id="menuSearchClear"
-                        class="menu-search-clear"
-                        aria-label="Xóa nội dung tìm kiếm"
-                        hidden>
-                    <i class="bi bi-x-lg" aria-hidden="true"></i>
-                </button>
-            </div>
-
-            <div class="menu-filters"
-                 role="group"
-                 aria-label="Danh mục món ăn">
-
-                <button type="button"
-                        class="menu-filter active"
-                        data-category="all"
-                        aria-pressed="true">
-                    Tất cả
-                </button>
-
-                <button type="button"
-                        class="menu-filter"
-                        data-category="starter"
-                        aria-pressed="false">
-                    Khai vị
-                </button>
-
-                <button type="button"
-                        class="menu-filter"
-                        data-category="main"
-                        aria-pressed="false">
-                    Món chính
-                </button>
-
-                <button type="button"
-                        class="menu-filter"
-                        data-category="dessert"
-                        aria-pressed="false">
-                    Tráng miệng
-                </button>
-
-                <button type="button"
-                        class="menu-filter"
-                        data-category="drink"
-                        aria-pressed="false">
-                    Đồ uống
-                </button>
-            </div>
-        </section>
-
-        <!-- RESULT COUNT -->
-        <div class="menu-result-bar" aria-live="polite">
-            <span id="menuResultCount">6 món ăn</span>
-            <span class="menu-result-caption">MENU SELECTION</span>
-        </div>
-
-        <!-- STARTERS -->
-        <section class="menu-group" data-menu-group="starter">
-            <div class="menu-group-heading">
-                <div>
-                    <span class="menu-group-kicker">BEGIN YOUR EXPERIENCE</span>
-                    <h2>Khai vị</h2>
-                </div>
-                <span class="menu-group-count">01</span>
-            </div>
-
-            <div class="menu-dishes">
-
-                <article class="menu-dish menu-item"
-                         data-category="starter"
-                         data-name="salad rau xanh">
-
-                    <a class="menu-dish-image"
-                       asp-controller="Menus"
-                       asp-action="Details"
-                       asp-route-id="1"
-                       aria-label="Xem Salad rau xanh">
-                        <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=500&q=85"
-                             alt="Salad rau xanh"
-                             loading="lazy" />
-                    </a>
-
-                    <div class="menu-dish-info">
-                        <div class="menu-dish-title-row">
-                            <h3>
-                                <a asp-controller="Menus"
-                                   asp-action="Details"
-                                   asp-route-id="1">
-                                    Salad rau xanh
-                                </a>
-                            </h3>
-                            <span class="menu-dish-leader" aria-hidden="true"></span>
-
-                            <span class="menu-dish-price">125.000 ₫</span>
-                        </div>
-                        <p>
-                            Rau xanh tươi mát kết hợp cùng sốt đặc trưng
-                            của nhà hàng.
-                        </p>
-                        <span class="menu-dish-tag">KHAI VỊ</span>
-                    </div>
-                </article>
-
-                <article class="menu-dish menu-item"
-                         data-category="starter"
-                         data-name="súp kem nấm">
-
-                    <a class="menu-dish-image"
-                       asp-controller="Menus"
-                       asp-action="Details"
-                       asp-route-id="6"
-                       aria-label="Xem Súp kem nấm">
-                        <img src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=500&q=85"
-                             alt="Súp kem nấm"
-                             loading="lazy" />
-                    </a>
-
-                    <div class="menu-dish-info">
-                        <div class="menu-dish-title-row">
-                            <h3>
-                                <a asp-controller="Menus"
-                                   asp-action="Details"
-                                   asp-route-id="6">
-                                    Súp kem nấm
-                                </a>
-                            </h3>
-                            <span class="menu-dish-leader" aria-hidden="true"></span>
-
-                            <span class="menu-dish-price">110.000 ₫</span>
-                        </div>
-                        <p>
-                            Súp nấm sánh mịn với hương vị nhẹ nhàng
-                            và ấm áp.
-                        </p>
-                        <span class="menu-dish-tag">KHAI VỊ</span>
-                    </div>
-                </article>
-
-            </div>
-        </section>
-
-        <!-- MAIN COURSES -->
-        <section class="menu-group" data-menu-group="main">
-            <div class="menu-group-heading">
-                <div>
-                    <span class="menu-group-kicker">FROM OUR KITCHEN</span>
-                    <h2>Món chính</h2>
-                </div>
-                <span class="menu-group-count">02</span>
-            </div>
-
-            <div class="menu-dishes">
-
-                <article class="menu-dish menu-item"
-                         data-category="main"
-                         data-name="bò áp chảo">
-
-                    <a class="menu-dish-image"
-                       asp-controller="Menus"
-                       asp-action="Details"
-                       asp-route-id="2"
-                       aria-label="Xem Bò áp chảo">
-                        <img src="https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=500&q=85"
-                             alt="Bò áp chảo"
-                             loading="lazy" />
-                    </a>
-
-                    <div class="menu-dish-info">
-                        <div class="menu-dish-title-row">
-                            <h3>
-                                <a asp-controller="Menus"
-                                   asp-action="Details"
-                                   asp-route-id="2">
-                                    Bò áp chảo
-                                </a>
-                            </h3>
-                            <span class="menu-dish-leader" aria-hidden="true"></span>
-
-                            <span class="menu-dish-price">385.000 ₫</span>
-                        </div>
-                        <p>
-                            Thịt bò áp chảo đậm vị, dùng kèm rau củ
-                            và nước sốt tinh tế.
-                        </p>
-                        <span class="menu-dish-tag">MÓN CHÍNH</span>
-                    </div>
-                </article>
-
-                <article class="menu-dish menu-item"
-                         data-category="main"
-                         data-name="mì ý sốt kem">
-
-                    <a class="menu-dish-image"
-                       asp-controller="Menus"
-                       asp-action="Details"
-                       asp-route-id="3"
-                       aria-label="Xem Mì Ý sốt kem">
-                        <img src="https://images.unsplash.com/photo-1473093295043-cdd812d0e601?auto=format&fit=crop&w=500&q=85"
-                             alt="Mì Ý sốt kem"
-                             loading="lazy" />
-                    </a>
-
-                    <div class="menu-dish-info">
-                        <div class="menu-dish-title-row">
-                            <h3>
-                                <a asp-controller="Menus"
-                                   asp-action="Details"
-                                   asp-route-id="3">
-                                    Mì Ý sốt kem
-                                </a>
-                            </h3>
-                            <span class="menu-dish-leader" aria-hidden="true"></span>
-
-                            <span class="menu-dish-price">195.000 ₫</span>
-                        </div>
-                        <p>
-                            Mì Ý kết hợp cùng sốt kem béo nhẹ
-                            và thảo mộc thơm dịu.
-                        </p>
-                        <span class="menu-dish-tag">MÓN CHÍNH</span>
-                    </div>
-                </article>
-
-            </div>
-        </section>
-
-        <!-- DESSERT -->
-        <section class="menu-group" data-menu-group="dessert">
-            <div class="menu-group-heading">
-                <div>
-                    <span class="menu-group-kicker">A SWEET FINISH</span>
-                    <h2>Tráng miệng</h2>
-                </div>
-                <span class="menu-group-count">03</span>
-            </div>
-
-            <div class="menu-dishes">
-
-                <article class="menu-dish menu-item"
-                         data-category="dessert"
-                         data-name="bánh ngọt">
-
-                    <a class="menu-dish-image"
-                       asp-controller="Menus"
-                       asp-action="Details"
-                       asp-route-id="4"
-                       aria-label="Xem Bánh ngọt">
-                        <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=500&q=85"
-                             alt="Bánh ngọt"
-                             loading="lazy" />
-                    </a>
-
-                    <div class="menu-dish-info">
-                        <div class="menu-dish-title-row">
-                            <h3>
-                                <a asp-controller="Menus"
-                                   asp-action="Details"
-                                   asp-route-id="4">
-                                    Bánh ngọt
-                                </a>
-                            </h3>
-                            <span class="menu-dish-leader" aria-hidden="true"></span>
-
-                            <span class="menu-dish-price">95.000 ₫</span>
-                        </div>
-                        <p>
-                            Bánh mềm mịn với vị ngọt hài hòa,
-                            phù hợp để kết thúc bữa ăn.
-                        </p>
-                        <span class="menu-dish-tag">TRÁNG MIỆNG</span>
-                    </div>
-                </article>
-
-            </div>
-        </section>
-
-        <!-- DRINKS -->
-        <section class="menu-group" data-menu-group="drink">
-            <div class="menu-group-heading">
-                <div>
-                    <span class="menu-group-kicker">SOMETHING TO SIP</span>
-                    <h2>Đồ uống</h2>
-                </div>
-                <span class="menu-group-count">04</span>
-            </div>
-
-            <div class="menu-dishes">
-
-                <article class="menu-dish menu-item"
-                         data-category="drink"
-                         data-name="trà trái cây">
-
-                    <a class="menu-dish-image"
-                       asp-controller="Menus"
-                       asp-action="Details"
-                       asp-route-id="5"
-                       aria-label="Xem Trà trái cây">
-                        <img src="https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=500&q=85"
-                             alt="Trà trái cây"
-                             loading="lazy" />
-                    </a>
-
-                    <div class="menu-dish-info">
-                        <div class="menu-dish-title-row">
-                            <h3>
-                                <a asp-controller="Menus"
-                                   asp-action="Details"
-                                   asp-route-id="5">
-                                    Trà trái cây
-                                </a>
-                            </h3>
-                            <span class="menu-dish-leader" aria-hidden="true"></span>
-
-                            <span class="menu-dish-price">75.000 ₫</span>
-                        </div>
-                        <p>
-                            Hương trà thanh nhẹ kết hợp cùng
-                            vị trái cây tươi mát.
-                        </p>
-                        <span class="menu-dish-tag">ĐỒ UỐNG</span>
-                    </div>
-                </article>
-
-            </div>
-        </section>
-
-        <!-- EMPTY STATE -->
-        <div id="menuEmpty"
-             class="menu-empty"
-             role="status"
-             aria-live="polite"
-             hidden>
-
-            <i class="bi bi-search-heart" aria-hidden="true"></i>
-
-            <h2>Không tìm thấy món ăn</h2>
-
-            <p>
-                Rất tiếc, chưa có món ăn phù hợp với tìm kiếm của bạn.
-                Hãy thử từ khóa khác hoặc xem lại danh mục đã chọn.
-            </p>
-
-            <button type="button" id="menuReset" class="menu-reset">
-                <i class="bi bi-arrow-counterclockwise me-2"
-                   aria-hidden="true"></i>
-                Xem toàn bộ thực đơn
-            </button>
-        </div>
-
-        <!-- FOOTER NOTE -->
-        <footer class="menu-footer-note">
-            <span></span>
-            <p>TRÈS BOND · MADE WITH CARE</p>
-            <span></span>
-        </footer>
-
+<section class="tb-menu-live">
+    @if (await DiningVisibility.CanOrderAsync())
+    {
+        <p style="text-align:center;margin:15px"><a asp-controller="CustomerOrders" asp-action="Index" style="display:inline-block;padding:12px 25px;border:1px solid #b18a44;border-radius:5px">Gọi món tại bàn</a></p>
+    }
+    <header class="tb-menu-hero"><span>TRÈS BOND · RESTAURANT & DINING</span><h1>Thực đơn nhà hàng</h1><p>Được cập nhật trực tiếp từ hệ thống quản lý thực đơn.</p></header>
+    <div class="tb-menu-tools">
+        <input type="search" id="menuSearch" placeholder="Tìm món ăn hoặc đồ uống..." aria-label="Tìm món" />
+        <select id="menuCategory" aria-label="Lọc danh mục">
+            <option value="">Tất cả danh mục</option>
+            @foreach (var category in Model.Select(x => x.Category?.Name ?? "Khác").Distinct())
+            {
+                <option value="@category">@category</option>
+            }
+        </select>
     </div>
-</section>
+    @if (ViewBag.MenuError != null)
+    {
+        <p role="alert">@ViewBag.MenuError</p>
+    }
+    <div id="menuGrid">
+        @foreach (var categoryGroup in Model.GroupBy(x => x.Category?.Name ?? "Khác"))
+        {
+            <section class="tb-menu-section">
+                <div class="tb-menu-section-title"><span>✦</span><h2>@categoryGroup.Key</h2><span>✦</span></div>
+                <div class="tb-menu-grid">
+                    @foreach (var item in categoryGroup)
+                    {
+                        <article class="tb-menu-card" data-name="@item.Name.ToLowerInvariant()" data-category="@categoryGroup.Key">
+                            <a asp-action="Details" asp-route-id="@item.Id" class="tb-menu-photo">
+                                @{
+                                    var imagePath = item.ImageUrl?.Trim().Replace("\\", "/") ?? "";
 
+                                    if (!string.IsNullOrWhiteSpace(imagePath))
+                                    {
+                                        imagePath = imagePath.Replace("~/images/menu/", "/img/menu/")
+                                        .Replace("/images/menu/", "/img/menu/")
+                                        .Replace("~/img/menu/", "/img/menu/");
+
+                                        if (!imagePath.StartsWith("/") &&
+                                        !imagePath.StartsWith("http://") &&
+                                        !imagePath.StartsWith("https://"))
+                                        {
+                                            imagePath = "/" + imagePath;
+                                        }
+                                    }
+                                }
+
+                                @if (!string.IsNullOrWhiteSpace(imagePath))
+                                {
+                                    <img src="@imagePath"
+                                         alt="@item.Name"
+                                         loading="lazy"
+                                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+
+                                    <span class="tb-menu-placeholder" style="display:none;">
+                                        TRÈS BOND
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="tb-menu-placeholder">TRÈS BOND</span>
+                                }
+                            </a>
+                            <div class="tb-menu-card-body">
+                                <span class="tb-menu-category">@categoryGroup.Key</span>
+                                <div class="tb-menu-item-title"><h3><a asp-action="Details" asp-route-id="@item.Id">@item.Name</a></h3><span class="tb-menu-leader" aria-hidden="true"></span><strong>@item.Price.ToString("N0") ₫</strong></div>
+                                <p>@item.Description</p>
+                                <span class="@(item.IsAvailable ? "tb-menu-available" : "tb-menu-unavailable")">@(item.IsAvailable ? "Đang phục vụ" : "Tạm hết")</span>
+                            </div>
+                        </article>
+                    }
+                </div>
+            </section>
+        }
+    </div>
+    @if (Model.Count == 0 && ViewBag.MenuError == null)
+    {
+        <p>Hiện chưa có món ăn trong thực đơn.</p>
+    }
+</section>
 @section Scripts {
     <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            const searchInput = document.getElementById("menuSearch");
-            const searchClear = document.getElementById("menuSearchClear");
-            const filterButtons = document.querySelectorAll(".menu-filter");
-            const menuItems = document.querySelectorAll(".menu-item");
-            const menuGroups = document.querySelectorAll(".menu-group");
-            const emptyState = document.getElementById("menuEmpty");
-            const resetButton = document.getElementById("menuReset");
-            const resultCount = document.getElementById("menuResultCount");
-
-            let selectedCategory = "all";
-
-            function filterMenus() {
-                const keyword = searchInput.value
-                    .trim()
-                    .toLocaleLowerCase("vi");
-
-                let visibleCount = 0;
-
-                menuItems.forEach(function (item) {
-                    const name = (item.dataset.name || "")
-                        .toLocaleLowerCase("vi");
-
-                    const category = item.dataset.category || "";
-
-                    const matchesKeyword = name.includes(keyword);
-                    const matchesCategory =
-                        selectedCategory === "all" ||
-                        category === selectedCategory;
-
-                    const visible = matchesKeyword && matchesCategory;
-
-                    item.hidden = !visible;
-
-                    if (visible) {
-                        visibleCount++;
-                    }
-                });
-
-                menuGroups.forEach(function (group) {
-                    const hasVisibleItem =
-                        group.querySelector(".menu-item:not([hidden])") !== null;
-
-                    group.hidden = !hasVisibleItem;
-                });
-
-                emptyState.hidden = visibleCount > 0;
-
-                resultCount.textContent =
-                    visibleCount + (visibleCount === 1 ? " món ăn" : " món ăn");
-
-                searchClear.hidden = searchInput.value.length === 0;
-            }
-
-            filterButtons.forEach(function (button) {
-                button.addEventListener("click", function () {
-                    filterButtons.forEach(function (item) {
-                        item.classList.remove("active");
-                        item.setAttribute("aria-pressed", "false");
-                    });
-
-                    button.classList.add("active");
-                    button.setAttribute("aria-pressed", "true");
-
-                    selectedCategory = button.dataset.category || "all";
-
-                    filterMenus();
-                });
-            });
-
-            searchInput.addEventListener("input", filterMenus);
-
-            searchClear.addEventListener("click", function () {
-                searchInput.value = "";
-                filterMenus();
-                searchInput.focus();
-            });
-
-            resetButton.addEventListener("click", function () {
-                selectedCategory = "all";
-                searchInput.value = "";
-
-                filterButtons.forEach(function (button) {
-                    const isAll = button.dataset.category === "all";
-
-                    button.classList.toggle("active", isAll);
-                    button.setAttribute("aria-pressed", String(isAll));
-                });
-
-                filterMenus();
-                searchInput.focus();
-            });
-
-            filterMenus();
-        });
+                           (function(){const q=document.getElementById('menuSearch'),c=document.getElementById('menuCategory');function filter(){const text=q.value.trim().toLocaleLowerCase('vi');for(const el of document.querySelectorAll('.tb-menu-card')){el.hidden=!(el.dataset.name.includes(text)&&(!c.value||el.dataset.category===c.value));}document.querySelectorAll('.tb-menu-section').forEach(section=>{section.hidden=![...section.querySelectorAll('.tb-menu-card')].some(card=>!card.hidden)})}q.addEventListener('input',filter);c.addEventListener('change',filter);})();
     </script>
 }

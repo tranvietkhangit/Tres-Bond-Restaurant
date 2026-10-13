@@ -1,0 +1,85 @@
+﻿@model System.Text.Json.JsonElement
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Quét QR thanh toán bữa ăn";
+    var paid = Model.TryGetProperty("paymentStatus", out var st) && st.GetString() == "Paid";
+    var tx = Model.TryGetProperty("transaction", out var t) ? t : default;
+    var qr = tx.ValueKind == JsonValueKind.Object && tx.TryGetProperty("qrCode", out var q) ? q.GetString() : null;
+    var amount = tx.ValueKind == JsonValueKind.Object && tx.TryGetProperty("amount", out var a) && a.ValueKind == JsonValueKind.Number ? a.GetDecimal() : 0m;
+    var sessionId = (int)ViewBag.SessionId;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/booking-payment.css" asp-append-version="true" />
+}
+<div class="pay-page" id="receptionQrPayment"
+     data-paid="@(paid ? "true" : "false")"
+     data-qr="@qr"
+     data-poll-url="@Url.Action("CheckoutPayOSPoll", "Reception", new { sessionId })"
+     data-home-url="@Url.Action("Index", "Reception", new { paymentSuccess = 1 })">
+    <header class="pay-heading">
+        <span class="pay-eyebrow">TRÈS BOND · THANH TOÁN TẠI QUẦY</span>
+        <h1>Quét mã QR thanh toán bữa ăn</h1>
+        <p>Khách mở ứng dụng ngân hàng và quét mã bên dưới. Lễ tân không cần mở cửa sổ PayOS.</p>
+    </header>
+    <div class="pay-grid">
+        <section class="pay-card pay-qr-card">
+            <h2 class="pay-card-title">Mã QR thanh toán</h2>
+            <div class="pay-qr-box" id="receptionQrBox" aria-label="Mã QR thanh toán bữa ăn"></div>
+            <p class="pay-amount">Số tiền cần thanh toán: <strong>@amount.ToString("N0") ₫</strong></p>
+            <p id="receptionPayStatus" class="pay-status is-waiting" role="status" aria-live="polite">
+                @(paid ? "Đã xác nhận thanh toán. Đang trở về tổng quan…" : "Đang chờ ngân hàng xác nhận thanh toán…")
+            </p>
+            <p class="pay-fine">Trang tự kiểm tra trạng thái mỗi 3 giây. Chỉ thông báo thành công sau khi API xác nhận hóa đơn đã thanh toán.</p>
+        </section>
+        <aside class="pay-card pay-summary">
+            <h2 class="pay-card-title">Thông tin thanh toán</h2>
+            <dl class="pay-summary-list">
+                <div><dt>Phiên dùng bữa</dt><dd>#@sessionId</dd></div>
+                <div><dt>Phương thức</dt><dd>Chuyển khoản QR PayOS</dd></div>
+                <div><dt>Số tiền</dt><dd>@amount.ToString("N0") ₫</dd></div>
+            </dl>
+            <div class="pay-actions pay-actions-center">
+                <a class="pay-btn pay-btn-ghost" asp-action="Index">Về tổng quan lễ tân</a>
+            </div>
+        </aside>
+    </div>
+</div>
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script>
+        (() => {
+            const page = document.getElementById('receptionQrPayment');
+            const box = document.getElementById('receptionQrBox');
+            const status = document.getElementById('receptionPayStatus');
+            const qr = page.dataset.qr;
+            if (qr && typeof QRCode !== 'undefined') {
+                new QRCode(box, { text: qr, width: 248, height: 248, correctLevel: QRCode.CorrectLevel.M });
+            } else if (!qr) {
+                box.textContent = 'Chưa có dữ liệu QR. Vui lòng kiểm tra trạng thái giao dịch.';
+            } else {
+                box.textContent = 'Không tải được thư viện tạo QR. Vui lòng kiểm tra kết nối mạng.';
+            }
+            const done = () => window.location.replace(page.dataset.homeUrl);
+            if (page.dataset.paid === 'true') { done(); return; }
+            let busy = false;
+            const timer = setInterval(async () => {
+                if (busy) return;
+                busy = true;
+                try {
+                    const response = await fetch(page.dataset.pollUrl, { credentials: 'same-origin', cache: 'no-store' });
+                    if (!response.ok) throw new Error('Không kiểm tra được trạng thái');
+                    const data = await response.json();
+                    if (data.paymentStatus === 'Paid') {
+                        clearInterval(timer);
+                        status.textContent = 'Thanh toán thành công!';
+                        done();
+                    } else if (data.transaction && data.transaction.status === 'Failed') {
+                        clearInterval(timer);
+                        status.textContent = 'Giao dịch thất bại. Vui lòng kiểm tra trước khi thanh toán lại.';
+                    }
+                } catch (e) { status.textContent = 'Đang thử kết nối lại để kiểm tra thanh toán…'; }
+                finally { busy = false; }
+            }, 3000);
+        })();
+    </script>
+}

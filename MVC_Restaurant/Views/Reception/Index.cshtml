@@ -1,0 +1,119 @@
+﻿@model MVC_Restaurant.Models.Manage.ReceptionDashboardViewModel
+
+@{
+    ViewData["Title"] = "Lễ tân | TRÈS BOND";
+    ViewData["PageTitle"] = "Tổng quan hôm nay";
+    var today = DateTime.Today.ToString("yyyy-MM-dd");
+    var returnUrl = $"{Context.Request.Path}{Context.Request.QueryString}";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/manage.css" asp-append-version="true" />
+}
+
+@if (Context.Request.Query["paymentSuccess"] == "1")
+{
+    <div class="tb-payment-success-backdrop" id="paymentSuccessModal" role="presentation">
+        <div class="tb-payment-success-dialog" role="dialog" aria-modal="true" aria-labelledby="paymentSuccessTitle">
+            <div class="tb-payment-success-icon">✓</div>
+            <h2 id="paymentSuccessTitle">Khách hàng đã thanh toán thành công!</h2>
+            <p>Hóa đơn đã được hệ thống xác nhận. Phiên dùng bữa được hoàn tất.</p>
+            <button type="button" class="manage-btn manage-btn-primary" id="closePaymentSuccess">Đóng</button>
+        </div>
+    </div>
+}
+<style>
+    .tb-payment-success-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(10,22,30,.58);
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px
+    }
+
+    .tb-payment-success-dialog {
+        background: #fff;
+        color: #18272a;
+        max-width: 460px;
+        width: 100%;
+        padding: 38px 28px;
+        border-radius: 18px;
+        text-align: center;
+        box-shadow: 0 20px 70px #0003
+    }
+
+    .tb-payment-success-icon {
+        margin: auto auto 15px;
+        background: #e1f7ea;
+        color: #17874a;
+        border-radius: 50%;
+        width: 68px;
+        height: 68px;
+        display: grid;
+        place-items: center;
+        font-size: 38px;
+        font-weight: 700
+    }
+
+    .tb-payment-success-dialog h2 {
+        font-size: 23px;
+        margin: 0 0 12px
+    }
+
+    .tb-payment-success-dialog p {
+        margin-bottom: 22px
+    }
+</style>
+<script>
+    document.addEventListener('DOMContentLoaded',()=>{
+     const modal=document.getElementById('paymentSuccessModal');
+     const close=document.getElementById('closePaymentSuccess');
+     if(!modal||!close)return;
+     const dismiss=()=>{modal.remove();history.replaceState(null,'',location.pathname);};
+     close.addEventListener('click',dismiss);
+    });
+</script>
+<div class="manage-page">
+    <partial name="_ReceptionNav" />
+
+    @if (Model.Error != null)
+    {
+        <div class="manage-alert manage-alert-error" role="alert">@Model.Error</div>
+    }
+    else
+    {
+        <div class="manage-cards">
+            <a class="manage-card" asp-action="Reservations" asp-route-date="@today" asp-route-status="Confirmed">
+                <span>Chờ khách đến</span>
+                <strong>@Model.AwaitingArrival</strong>
+            </a>
+            <a class="manage-card" asp-action="Reservations" asp-route-date="@today" asp-route-status="CheckedIn">
+                <span>Khách đang dùng bữa</span>
+                <strong>@Model.CheckedIn</strong>
+            </a>
+            <a class="manage-card" asp-action="Reservations" asp-route-date="@today" asp-route-status="Pending">
+                <span>Chờ đặt cọc</span>
+                <strong>@Model.AwaitingDeposit</strong>
+            </a>
+            <div class="manage-card">
+                <span>Khách dự kiến hôm nay</span>
+                <strong>@Model.ExpectedGuests</strong>
+            </div>
+        </div>
+
+        <h2 class="manage-subtitle">Lịch đặt bàn hôm nay</h2>
+
+        @if (Model.Today.Count == 0)
+        {
+            <div class="manage-empty">Hôm nay chưa có lượt đặt bàn.</div>
+        }
+        else
+        {
+            <partial name="~/Views/Manage/_ReservationTable.cshtml"
+                     model="(Model.Today, Model.ActiveSessionByReservation, returnUrl)" />
+        }
+    }
+</div>

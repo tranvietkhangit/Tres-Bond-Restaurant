@@ -1,0 +1,135 @@
+﻿@model MVC_Restaurant.Models.Manage.ReservationListViewModel
+
+@{
+    ViewData["Title"] = "Quản lý đặt bàn";
+    ViewData["PageTitle"] = "Quản lý đặt bàn";
+    var returnUrl = $"{Context.Request.Path}{Context.Request.QueryString}";
+    var statuses = new[]
+    {
+        "Pending", "Confirmed", "CheckedIn", "Completed",
+        "Cancelled", "Rejected", "NoShow"
+    };
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/manage.css" asp-append-version="true" />
+}
+
+<div class="manage-page">
+    <partial name="_ManageNav" />
+
+    <form method="get" class="manage-filter">
+        <label>
+            Ngày
+            <input type="date" name="date" value="@Model.Date" />
+        </label>
+        <label>
+            Trạng thái
+            <select name="status">
+                <option value="">Tất cả</option>
+                @foreach (var s in statuses)
+                {
+                    <option value="@s" selected="@(Model.Status == s)">
+                        @UiHelpers.ReservationStatusText(s)
+                    </option>
+                }
+            </select>
+        </label>
+        <label class="manage-grow">
+            Tìm kiếm
+            <input type="search" name="q" value="@Model.Query"
+                   placeholder="Mã, tên, email hoặc bàn" />
+        </label>
+        <button type="submit" class="manage-btn manage-btn-primary">Lọc</button>
+        <a class="manage-btn" asp-action="Reservations" asp-route-date="">
+            Xem tất cả ngày
+        </a>
+    </form>
+
+    @if (Model.Error != null)
+    {
+        <div class="manage-alert manage-alert-error" role="alert">@Model.Error</div>
+    }
+    else if (Model.Items.Count == 0)
+    {
+        <div class="manage-empty">Không có lượt đặt bàn phù hợp bộ lọc.</div>
+    }
+    else
+    {
+        <div class="manage-table-wrap">
+            <table class="manage-table">
+                <thead>
+                    <tr>
+                        <th>Mã</th>
+                        <th>Khách</th>
+                        <th>Thời gian</th>
+                        <th>Bàn</th>
+                        <th>Số khách</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in Model.Items)
+                    {
+                        <tr>
+                            <td>#@r.Id</td>
+                            <td>
+                                <strong>@(r.CustomerName ?? "—")</strong><br />
+                                <small>@r.CustomerEmail</small>
+                                @if (!string.IsNullOrWhiteSpace(r.SpecialRequests))
+                                {
+                                    <br />
+                                    <small class="manage-muted">Ghi chú: @r.SpecialRequests</small>
+                                }
+                            </td>
+                            <td>
+                                @r.ReservationDateTime.ToString("dd/MM/yyyy HH:mm")<br />
+                                <small>@r.DinnerSlotName</small>
+                            </td>
+                            <td>@(r.TableName ?? "—")</td>
+                            <td>@r.GuestCount</td>
+                            <td>
+                                <span class="manage-badge manage-badge-@UiHelpers.StatusCss(r.Status)">
+                                    @UiHelpers.ReservationStatusText(r.Status)
+                                </span>
+                            </td>
+                            <td>
+                                <div class="manage-row-actions">
+                                    @if (r.Status == "Pending")
+                                    {
+                                        <form asp-action="ConfirmReservation" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@r.Id" />
+                                            <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                            <button class="manage-btn manage-btn-sm manage-btn-primary">Xác nhận</button>
+                                        </form>
+                                    }
+                                    @if (r.Status == "Confirmed")
+                                    {
+                                        <form asp-action="CheckIn" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@r.Id" />
+                                            <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                            <button class="manage-btn manage-btn-sm manage-btn-primary">Khách đến</button>
+                                        </form>
+                                    }
+                                    @if (r.Status == "Pending" || r.Status == "Confirmed")
+                                    {
+                                        <form asp-action="CancelReservation" method="post"
+                                              onsubmit="return confirm('Hủy lượt đặt #@(r.Id)? Tiền cọc (nếu có) không được hoàn tự động.');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@r.Id" />
+                                            <input type="hidden" name="returnUrl" value="@returnUrl" />
+                                            <button class="manage-btn manage-btn-sm manage-btn-danger">Hủy</button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
